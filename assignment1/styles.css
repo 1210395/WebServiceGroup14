@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=10"),
+    url("assets/lattice.svg?v=11"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=10") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=10") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=11") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=11") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -964,10 +964,29 @@ main { position: relative; z-index: 2; }
   padding-block-start: 0.5rem;
 }
 
+/* Seven labels cannot fit across a phone, and the full list is in the card
+   below anyway, so only the two ends of the fast stay labelled here. */
 @media (max-width: 700px) {
-  .timeline__track { height: 146px; }
+  .timeline__track { height: 74px; }
   .timeline__name { font-size: 0.6rem; }
   .timeline__label .num { font-size: 0.72rem; }
+  .timeline__mark .timeline__label { display: none; }
+  .timeline__mark[data-key="imsak"] .timeline__label,
+  .timeline__mark[data-key="maghrib"] .timeline__label { display: grid; top: 22px; }
+  .timeline__mark[data-key="imsak"] .timeline__label { transform: translateX(-10%); }
+  .timeline__mark[data-key="maghrib"] .timeline__label { transform: translateX(-90%); }
+  .timeline__mark .timeline__tick { height: 17px; }
+  .timeline__now { bottom: 26px; }
+}
+
+/* The tagline is a nicety; the controls are not. */
+@media (max-width: 620px) {
+  .brand__text small { display: none; }
+  .topbar { gap: 0.6rem; padding-block: 0.7rem; }
+  .topbar__tools { gap: 0.4rem; }
+  .select__label { display: none; }
+  select, .pill { font-size: 0.76rem; }
+  select { max-width: 11rem; }
 }
 
 /* ----------------------------------------------------------------- week */

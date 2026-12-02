@@ -1,14 +1,14 @@
-import * as api from './api.js?v=10';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=10';
+import * as api from './api.js?v=11';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=11';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=10';
-import { buildIcs } from './ics.js?v=10';
-import { dialSvg } from './dial.js?v=10';
-import * as notify from './notify.js?v=10';
-import * as compass from './compass.js?v=10';
+} from './clock.js?v=11';
+import { buildIcs } from './ics.js?v=11';
+import { dialSvg } from './dial.js?v=11';
+import * as notify from './notify.js?v=11';
+import * as compass from './compass.js?v=11';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -261,7 +261,7 @@ function renderTimeline() {
 
   const lanes = assignLanes(events);
   const marks = events.map((e, i) => html`
-    <span class="timeline__mark" data-lane="${lanes[i]}" style="--at:${pct(e.minutes).toFixed(2)}%">
+    <span class="timeline__mark" data-lane="${lanes[i]}" data-key="${e.key}" style="--at:${pct(e.minutes).toFixed(2)}%">
       <span class="timeline__tick"></span>
       <span class="timeline__label">
         <span class="timeline__name">${esc(t(e.key))}</span>
