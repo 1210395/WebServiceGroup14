@@ -1,12 +1,12 @@
-import * as api from './api.js';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js';
+import * as api from './api.js?v=1';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=1';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js';
-import { buildIcs } from './ics.js';
-import { dialSvg } from './dial.js';
+} from './clock.js?v=1';
+import { buildIcs } from './ics.js?v=1';
+import { dialSvg } from './dial.js?v=1';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const ICS_KEYS = ['imsak', 'fajr', 'maghrib'];

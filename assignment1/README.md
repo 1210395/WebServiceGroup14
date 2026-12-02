@@ -114,3 +114,12 @@ Prayer times by AlAdhan. Verse text and recitation by Quran Cloud.
 
 Times are calculated, not observed, and conventions differ between authorities — check
 against your local mosque before relying on them.
+
+## One wrinkle about caching
+
+Cloudflare rewrites the browser cache lifetime for CSS and JS on this zone to four
+hours, whatever the origin asks for. Since there is no build step to hash filenames,
+the stylesheet and the scripts carry a `?v=N` query instead — in `index.html`,
+`privacy.html` and on the imports at the top of `js/app.js`. Bump every `?v=` together
+after a deploy that changes them, or returning visitors can run new HTML against old
+JavaScript.
