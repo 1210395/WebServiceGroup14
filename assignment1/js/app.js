@@ -1,12 +1,12 @@
-import * as api from './api.js?v=1';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=1';
+import * as api from './api.js?v=2';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=2';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=1';
-import { buildIcs } from './ics.js?v=1';
-import { dialSvg } from './dial.js?v=1';
+} from './clock.js?v=2';
+import { buildIcs } from './ics.js?v=2';
+import { dialSvg } from './dial.js?v=2';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const ICS_KEYS = ['imsak', 'fajr', 'maghrib'];
@@ -149,6 +149,8 @@ let dialSignature = null;
 function renderDials(events, secondsOfDay) {
   // Rebuilding the SVG restarts its draw animation, so only do it when the
   // underlying times change -- not on every tick of the countdown.
+  const host = el('heroDial');
+  if (!host) return; // a missing dial must not take the countdown down with it
   const signature = events.map((e) => e.key + e.minutes).join('|');
   if (signature !== dialSignature) {
     dialSignature = signature;
@@ -161,7 +163,7 @@ function moveDialHands(secondsOfDay) {
   const minutes = secondsOfDay / 60;
   const angle = (minutes / 1440) * Math.PI * 2 - Math.PI / 2;
   for (const host of [el('heroDial')]) {
-    const svg = host.querySelector('svg');
+    const svg = host && host.querySelector('svg');
     if (!svg) continue;
     const size = Number(svg.getAttribute('viewBox').split(' ')[2]);
     const centre = size / 2;

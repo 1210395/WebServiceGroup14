@@ -6,6 +6,7 @@
   "description": "COM4381 Project 1 - bilingual REST client: prayer times, iftar countdown, daily ayah, weather at iftar. No dependencies, no build step.",
   "scripts": {
     "test": "node test/core.test.mjs",
-    "serve": "python -m http.server 8080"
+    "serve": "python -m http.server 8080",
+    "bump": "node bump.mjs"
   }
 }
