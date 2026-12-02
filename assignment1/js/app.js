@@ -1,0 +1,719 @@
+import * as api from './api.js';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js';
+import {
+  PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
+  fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
+  toApiDate, toISODate, hourIndexAt,
+} from './clock.js';
+import { buildIcs } from './ics.js';
+import { dialSvg } from './dial.js';
+
+const STORE_KEY = 'hilal.prefs.v1';
+const ICS_KEYS = ['imsak', 'fajr', 'maghrib'];
+
+const state = {
+  city: null,
+  method: 4,
+  tz: null,
+  utcOffset: 0,
+  timings: null,
+  hijri: null,
+  weather: null,
+  ayah: null,
+  audio: null,
+  qiblaDeg: null,
+  month: null,
+  ramadanStartISO: null,
+  geoFormat: 'jsonv2',
+  weatherVerb: 'GET',
+  selectedCall: null,
+};
+
+const el = (id) => document.getElementById(id);
+const html = (strings, ...values) => strings.raw.reduce((out, s, i) => out + s + (values[i] ?? ''), '');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+// ---------------------------------------------------------------- prefs
+
+function loadPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    if (saved.city?.lat && saved.city?.lon) state.city = saved.city;
+    if (saved.method) state.method = Number(saved.method);
+    return saved.lang;
+  } catch {
+    return null;
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      city: state.city, method: state.method, lang: lang(),
+    }));
+  } catch {
+    // Private browsing refuses writes. The app still works for this visit.
+  }
+}
+
+// ------------------------------------------------------------ translation
+
+function applyStrings() {
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+    node.setAttribute('aria-label', t(node.dataset.i18nAria));
+  });
+  document.title = lang() === 'ar'
+    ? 'هلال — مواقيت الصلاة والعدّ حتى الإفطار'
+    : 'Hilal — prayer times, iftar countdown and a verse for the day';
+
+  const canonical = 'https://ramadan.novus.ps/' + (lang() === 'ar' ? '?lang=ar' : '');
+  document.querySelector('link[rel=canonical]').href = canonical;
+  document.querySelector('meta[property="og:url"]').content = canonical;
+  document.querySelector('meta[property="og:locale"]').content = lang() === 'ar' ? 'ar_PS' : 'en_US';
+}
+
+function fillMethods() {
+  el('method').innerHTML = METHODS
+    .map((m) => html`<option value="${m.id}" ${m.id === state.method ? 'selected' : ''}>${esc(m[lang()] || m.en)}</option>`)
+    .join('');
+  el('method').title = t('methodHint');
+}
+
+function methodName() {
+  const found = METHODS.find((m) => m.id === state.method);
+  return found ? (found[lang()] || found.en) : String(state.method);
+}
+
+function fillSources() {
+  el('sources').innerHTML = Object.values(api.PROVIDERS).map((p) => html`
+    <li><strong>${esc(p.name)}</strong> — ${esc(pick(p.what))}
+      <a href="${p.site}" rel="noopener nofollow" target="_blank">↗</a></li>
+  `).join('') + html`
+    <li>${lang() === 'ar'
+      ? 'بيانات الأماكن © مساهمو OpenStreetMap، رخصة ODbL. بيانات الطقس من Open-Meteo، رخصة CC BY 4.0.'
+      : 'Place data © OpenStreetMap contributors, ODbL. Weather by Open-Meteo, CC BY 4.0.'}</li>`;
+}
+
+// -------------------------------------------------------------- rendering
+
+function cityLabel() {
+  if (!state.city) return '—';
+  return pick(state.city.name) || state.city.label || '—';
+}
+
+function renderHeader() {
+  el('cityName').textContent = cityLabel();
+
+  if (!state.timings) { el('dateLine').textContent = '—'; return; }
+  const greg = state.timings.date?.gregorian;
+  const hij = state.hijri;
+  const gregText = greg ? greg.date : '';
+  const hijText = hij
+    ? (lang() === 'ar'
+        ? `${hij.day} ${hij.month.ar} ${hij.year}هـ`
+        : `${hij.day} ${hij.month.en} ${hij.year} AH`)
+    : '';
+  el('dateLine').textContent = [hijText, gregText].filter(Boolean).join(' · ');
+}
+
+function renderRamadanBadge() {
+  const node = el('ramadanText');
+  if (!state.hijri) { node.textContent = '—'; return; }
+  const info = ramadanInfo(state.hijri);
+  if (info.inRamadan) {
+    node.textContent = lang() === 'ar'
+      ? `${t('ramadanDay')} ${info.day} ${t('ramadanOf')} · ${t('ramadanNow')}`
+      : `${t('ramadanDay')} ${info.day} ${t('ramadanOf')} · ${t('ramadanNow')}`;
+    return;
+  }
+  if (state.ramadanStartISO) {
+    const days = daysBetweenISO(toISODate(new Date()), state.ramadanStartISO);
+    node.textContent = days !== null && days >= 0
+      ? `${t('ramadanCountdownPre')} ${state.ramadanStartISO.slice(0, 4)} · ${days} ${t('ramadanCountdownDays')}`
+      : `${t('ramadanCountdownPre')} ${state.ramadanStartISO.slice(0, 4)}`;
+  } else {
+    node.textContent = t('ramadanCountdownPre');
+  }
+}
+
+let dialSignature = null;
+
+function renderDials(events, secondsOfDay) {
+  // Rebuilding the SVG restarts its draw animation, so only do it when the
+  // underlying times change -- not on every tick of the countdown.
+  const signature = events.map((e) => e.key + e.minutes).join('|');
+  if (signature !== dialSignature) {
+    dialSignature = signature;
+    el('brandDial').innerHTML = dialSvg({ events, secondsOfDay, size: 40, compact: true });
+    el('heroDial').innerHTML = dialSvg({ events, secondsOfDay, size: 220 });
+  }
+  moveDialHands(secondsOfDay);
+}
+
+function moveDialHands(secondsOfDay) {
+  const minutes = secondsOfDay / 60;
+  const angle = (minutes / 1440) * Math.PI * 2 - Math.PI / 2;
+  for (const host of [el('brandDial'), el('heroDial')]) {
+    const svg = host.querySelector('svg');
+    if (!svg) continue;
+    const size = Number(svg.getAttribute('viewBox').split(' ')[2]);
+    const centre = size / 2;
+    const radius = centre - (size < 80 ? 5 : 10);
+    const bead = svg.querySelector('.dial__now');
+    if (bead) {
+      bead.setAttribute('cx', (centre + radius * Math.cos(angle)).toFixed(2));
+      bead.setAttribute('cy', (centre + radius * Math.sin(angle)).toFixed(2));
+    }
+    const hand = svg.querySelector('.dial__hand');
+    if (hand) {
+      hand.setAttribute('x2', (centre + (radius - 11) * Math.cos(angle)).toFixed(2));
+      hand.setAttribute('y2', (centre + (radius - 11) * Math.sin(angle)).toFixed(2));
+    }
+  }
+}
+
+function renderTimes() {
+  const list = el('timesList');
+  if (!state.timings) {
+    list.innerHTML = '<li><span class="skeleton" style="width:60%"></span></li>'.repeat(6);
+    return;
+  }
+  const events = buildEvents(state.timings.timings);
+  const secs = citySecondsOfDay(state.utcOffset);
+  const next = nextEvent(events, secs);
+  const current = currentEvent(events, secs);
+
+  list.innerHTML = events.map((e) => {
+    let flag = 'future';
+    if (next && !next.tomorrow && e.key === next.key) flag = 'next';
+    else if (current && e.minutes <= current.minutes) flag = 'past';
+    const extra = e.key === 'maghrib' ? t('iftarIs') : e.key === 'imsak' ? t('suhoorEnds') : '';
+    return html`
+      <li data-state="${flag}">
+        <span class="times__name">${esc(t(e.key))}${extra ? html` <span class="muted">· ${esc(extra)}</span>` : ''}</span>
+        <bdi class="times__time num">${esc(fmtClock(e.hhmm, lang()))}</bdi>
+      </li>`;
+  }).join('');
+}
+
+const WEATHER_WORDS = {
+  0: { en: 'Clear sky', ar: 'سماء صافية' },
+  1: { en: 'Mostly clear', ar: 'صحو غالبًا' },
+  2: { en: 'Partly cloudy', ar: 'غيوم جزئية' },
+  3: { en: 'Overcast', ar: 'غائم' },
+  45: { en: 'Fog', ar: 'ضباب' },
+  48: { en: 'Freezing fog', ar: 'ضباب متجمد' },
+  51: { en: 'Light drizzle', ar: 'رذاذ خفيف' },
+  53: { en: 'Drizzle', ar: 'رذاذ' },
+  55: { en: 'Heavy drizzle', ar: 'رذاذ كثيف' },
+  61: { en: 'Light rain', ar: 'مطر خفيف' },
+  63: { en: 'Rain', ar: 'مطر' },
+  65: { en: 'Heavy rain', ar: 'مطر غزير' },
+  71: { en: 'Light snow', ar: 'ثلج خفيف' },
+  73: { en: 'Snow', ar: 'ثلج' },
+  75: { en: 'Heavy snow', ar: 'ثلج كثيف' },
+  80: { en: 'Rain showers', ar: 'زخات مطر' },
+  81: { en: 'Rain showers', ar: 'زخات مطر' },
+  82: { en: 'Violent showers', ar: 'زخات عنيفة' },
+  95: { en: 'Thunderstorm', ar: 'عاصفة رعدية' },
+  96: { en: 'Thunderstorm with hail', ar: 'عاصفة رعدية مع برد' },
+  99: { en: 'Thunderstorm with hail', ar: 'عاصفة رعدية مع برد' },
+};
+
+function renderWeather() {
+  const box = el('weather');
+  if (!state.weather || !state.timings) {
+    box.innerHTML = '<span class="skeleton" style="width:50%"></span>';
+    return;
+  }
+  const hourly = state.weather.hourly;
+  const today = toISODate(new Date(Date.now() + state.utcOffset * 1000 - new Date().getTimezoneOffset() * -60000));
+  const isoDay = state.timings.date?.gregorian?.date
+    ? state.timings.date.gregorian.date.split('-').reverse().join('-')
+    : today;
+  const index = hourIndexAt(hourly.time, isoDay, toMinutes(state.timings.timings.Maghrib));
+  if (index < 0) { box.innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`; return; }
+
+  const code = hourly.weather_code[index];
+  const words = WEATHER_WORDS[code] || { en: '—', ar: '—' };
+  box.innerHTML = html`
+    <p class="weather__temp">${Math.round(hourly.temperature_2m[index])}°<span class="muted" style="font-size:1rem">C</span></p>
+    <p class="weather__desc">${esc(pick(words))}</p>
+    <ul class="weather__rows">
+      <li>${esc(t('feelsWind'))} <bdi class="num">${Math.round(hourly.wind_speed_10m[index])} km/h</bdi></li>
+      <li>${esc(t('feelsRain'))} <bdi class="num">${Math.round(hourly.precipitation_probability[index] ?? 0)}%</bdi></li>
+      <li>${esc(t('maghrib'))} <bdi class="num">${esc(fmtClock(state.timings.timings.Maghrib, lang()))}</bdi></li>
+    </ul>`;
+}
+
+function renderQibla() {
+  const box = el('qibla');
+  if (state.qiblaDeg === null) { box.innerHTML = '<span class="skeleton" style="width:40%"></span>'; return; }
+  box.innerHTML = html`
+    <div class="compass" style="--deg:${state.qiblaDeg.toFixed(1)}deg" role="img"
+         aria-label="${esc(Math.round(state.qiblaDeg) + '° ' + t('qiblaDeg'))}">
+      <span class="compass__needle"></span><span class="compass__hub"></span>
+    </div>
+    <div class="qibla__read">
+      <p class="qibla__deg">${state.qiblaDeg.toFixed(1)}°</p>
+      <p class="muted">${esc(t('qiblaDeg'))}</p>
+    </div>`;
+}
+
+function renderAyah() {
+  const box = el('ayah');
+  if (!state.ayah) { box.innerHTML = '<span class="skeleton" style="width:80%"></span>'; return; }
+  const a = state.ayah;
+  el('ayahRef').textContent = lang() === 'ar'
+    ? `${t('ayahSurah')} ${a.surah.ar} · ${a.ref}`
+    : `${t('ayahSurah')} ${a.surah.en} · ${a.ref}`;
+  box.innerHTML = html`
+    <p class="ayah__ar">${esc(a.ar)}</p>
+    <p class="ayah__en">${esc(a.en)}</p>
+    <span class="ayah__tools">
+      <button class="ghost" id="playBtn" type="button">${esc(t('ayahListen'))}</button>
+    </span>`;
+  el('playBtn').addEventListener('click', toggleRecitation);
+}
+
+async function toggleRecitation() {
+  const btn = el('playBtn');
+  if (state.audio && !state.audio.paused) {
+    state.audio.pause();
+    btn.textContent = t('ayahListen');
+    return;
+  }
+  try {
+    btn.disabled = true;
+    if (!state.audioUrl) {
+      const { audio } = await api.ayahAudio(state.ayah.ref);
+      state.audioUrl = audio;
+    }
+    state.audio = state.audio || new Audio();
+    state.audio.src = state.audioUrl;
+    state.audio.onended = () => { btn.textContent = t('ayahListen'); };
+    await state.audio.play();
+    btn.textContent = t('ayahPause');
+  } catch {
+    btn.textContent = t('failRetry');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderMonth() {
+  const box = el('month');
+  if (!state.month) { box.innerHTML = '<span class="skeleton" style="width:70%"></span>'; return; }
+  const todayDate = toApiDate(new Date());
+  box.innerHTML = html`
+    <div class="month__scroll">
+      <table>
+        <thead><tr>
+          <th>${esc(t('calTableDay'))}</th><th>${esc(t('imsak'))}</th><th>${esc(t('fajr'))}</th><th>${esc(t('maghrib'))}</th>
+        </tr></thead>
+        <tbody>
+          ${state.month.map((d) => html`
+            <tr data-today="${d.date.gregorian.date === todayDate ? '1' : '0'}">
+              <td>${esc(d.date.gregorian.date.slice(0, 2))}</td>
+              <td>${esc(fmtClock(d.timings.Imsak, lang()))}</td>
+              <td>${esc(fmtClock(d.timings.Fajr, lang()))}</td>
+              <td>${esc(fmtClock(d.timings.Maghrib, lang()))}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <button class="btn" id="icsBtn" type="button">
+      <span>${esc(t('calDownload'))}</span>
+      <span class="btn__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>
+      </span>
+    </button>`;
+  el('icsBtn').addEventListener('click', downloadIcs);
+}
+
+function downloadIcs() {
+  const file = buildIcs({
+    days: state.month,
+    cityName: cityLabel(),
+    keys: ICS_KEYS,
+    lang: lang(),
+    methodName: methodName(),
+  });
+  const blob = new Blob([file], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'hilal-' + cityLabel().replace(/\s+/g, '-').toLowerCase() + '.ics';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+// -------------------------------------------------------------- countdown
+
+let tick = null;
+
+function startCountdown() {
+  if (tick) clearInterval(tick);
+  tick = setInterval(updateCountdown, 1000);
+  updateCountdown();
+}
+
+let lastSpokenMinute = null;
+
+function updateCountdown() {
+  if (!state.timings) return;
+  const events = buildEvents(state.timings.timings);
+  const next = nextEvent(events, citySecondsOfDay(state.utcOffset));
+  if (!next) return;
+
+  const { h, m, s } = fmtCountdown(next.inSeconds);
+  el('countdown').textContent = [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
+  renderDials(events, citySecondsOfDay(state.utcOffset));
+  el('dialCaption').textContent = state.tz
+    ? (lang() === 'ar' ? `القوس من الفجر إلى المغرب · ${state.tz}` : `Fajr to Maghrib · ${state.tz}`)
+    : '';
+  el('nextName').textContent = t(next.key) + (next.key === 'maghrib' ? ' · ' + t('iftarIs') : '');
+  el('nextLabel').textContent = next.tomorrow ? t('nextUp') + ' · ' + t('tomorrow') : t('nextUp');
+
+  // Announce once a minute rather than once a second.
+  if (m !== lastSpokenMinute) {
+    lastSpokenMinute = m;
+    el('countdownSpoken').textContent = lang() === 'ar'
+      ? `${t('remaining')} ${h} ساعة و ${m} دقيقة حتى ${t(next.key)}`
+      : `${h}h ${m}m until ${t(next.key)}`;
+  }
+
+  if (next.inSeconds <= 1) setTimeout(refresh, 2000);
+}
+
+// ----------------------------------------------------------------- loading
+
+function setBusy(busy) {
+  document.body.classList.toggle('is-loading', busy);
+}
+
+async function refresh() {
+  if (!state.city) return;
+  setBusy(true);
+  const { lat, lon } = state.city;
+
+  try {
+    const { data: wx } = await api.weather(lat, lon, { method: state.weatherVerb });
+    state.weather = wx;
+    state.tz = wx.timezone;
+    state.utcOffset = wx.utc_offset_seconds;
+  } catch {
+    state.tz = null;
+  }
+
+  try {
+    const { data } = await api.timings(lat, lon, {
+      date: toApiDate(new Date()), method: state.method, tz: state.tz,
+    });
+    state.timings = data;
+    state.hijri = data.date?.hijri || null;
+  } catch (err) {
+    showFatal(err);
+    setBusy(false);
+    return;
+  }
+
+  renderHeader();
+  renderRamadanBadge();
+  renderTimes();
+  renderWeather();
+  startCountdown();
+  savePrefs();
+  setBusy(false);
+
+  // Secondary panels fill in as they arrive; none of them block the times.
+  loadAyah();
+  loadQibla(lat, lon);
+  loadMonth(lat, lon);
+  loadRamadanStart();
+}
+
+async function loadAyah() {
+  try {
+    const ref = AYAT[new Date().getDate() % AYAT.length];
+    const { ayah } = await api.ayahText(ref);
+    state.ayah = ayah;
+    state.audioUrl = null;
+    renderAyah();
+  } catch {
+    el('ayah').innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`;
+  }
+}
+
+async function loadQibla(lat, lon) {
+  try {
+    const { data } = await api.qibla(lat, lon);
+    state.qiblaDeg = data.direction;
+    renderQibla();
+  } catch {
+    el('qibla').innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`;
+  }
+}
+
+async function loadMonth(lat, lon) {
+  try {
+    const now = new Date();
+    const { data } = await api.monthCalendar(lat, lon, {
+      year: now.getFullYear(), month: now.getMonth() + 1, method: state.method, tz: state.tz,
+    });
+    state.month = data;
+    renderMonth();
+  } catch {
+    el('month').innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`;
+  }
+}
+
+async function loadRamadanStart() {
+  if (!state.hijri) return;
+  const info = ramadanInfo(state.hijri);
+  if (info.inRamadan) { renderRamadanBadge(); return; }
+  // Ramadan 9 of this Hijri year, or next year's if it has already passed.
+  const year = Number(state.hijri.year) + (Number(state.hijri.month.number) > 9 ? 1 : 0);
+  try {
+    const { data } = await api.hijriToGregorian('01-09-' + year);
+    const [d, m, y] = data.gregorian.date.split('-');
+    state.ramadanStartISO = `${y}-${m}-${d}`;
+    renderRamadanBadge();
+  } catch {
+    // The badge stays on the plain month name.
+  }
+}
+
+function showFatal(err) {
+  el('timesList').innerHTML = html`
+    <li><div class="error">
+      <strong>${esc(t('failTitle'))}</strong>
+      <span class="muted">${esc(err?.message || err)}</span>
+      <button class="ghost" id="retryBtn" type="button">${esc(t('failRetry'))}</button>
+    </div></li>`;
+  el('retryBtn')?.addEventListener('click', refresh);
+}
+
+// ------------------------------------------------------------------ search
+
+async function runSearch(event) {
+  event.preventDefault();
+  const query = el('q').value.trim();
+  if (!query) return;
+  el('searchMsg').textContent = t('searching');
+  el('results').innerHTML = '';
+  try {
+    const { places } = await api.geocode(query, state.geoFormat);
+    if (!places.length) { el('searchMsg').textContent = t('noResults'); return; }
+    el('searchMsg').textContent = '';
+    el('results').innerHTML = places.map((p, i) => html`
+      <li><button type="button" data-i="${i}">${esc(p.label)}</button></li>`).join('');
+    el('results').querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const place = places[Number(btn.dataset.i)];
+        state.city = {
+          name: { en: place.label.split(',')[0], ar: place.label.split('،')[0] },
+          label: place.label,
+          lat: place.lat,
+          lon: place.lon,
+        };
+        el('results').innerHTML = '';
+        el('q').value = '';
+        refresh();
+      });
+    });
+  } catch (err) {
+    el('searchMsg').textContent = (err?.message || t('failTitle'));
+  }
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) { el('searchMsg').textContent = t('locationDenied'); return; }
+  el('searchMsg').textContent = t('locating');
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      state.city = {
+        name: { en: 'My location', ar: 'موقعي' },
+        label: coords.latitude.toFixed(3) + ', ' + coords.longitude.toFixed(3),
+        lat: coords.latitude,
+        lon: coords.longitude,
+      };
+      el('searchMsg').textContent = '';
+      refresh();
+    },
+    () => { el('searchMsg').textContent = t('locationDenied'); },
+    { timeout: 10000, maximumAge: 300000 },
+  );
+}
+
+// --------------------------------------------------------------- inspector
+
+function renderCallList(entries) {
+  el('reqs').innerHTML = entries.map((e) => html`
+    <li><button type="button" data-id="${e.id}" aria-pressed="${state.selectedCall === e.id}">
+      <span class="reqs__top">
+        <span class="reqs__verb">${e.method}</span>
+        <span class="reqs__label">${esc(e.label)}</span>
+        <span class="state-${e.state}" style="margin-inline-start:auto">${e.state}</span>
+      </span>
+      <span class="reqs__meta">${e.status || '—'} · ${e.ms}ms · ${(e.bytes / 1024).toFixed(1)}kB${e.waited ? ' · +' + e.waited + 'ms queued' : ''}</span>
+    </button></li>`).join('');
+
+  el('reqs').querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.selectedCall = Number(btn.dataset.id);
+      renderCallList(api.log);
+      renderCallDetail();
+    });
+  });
+  if (state.selectedCall) renderCallDetail();
+}
+
+function renderCallDetail() {
+  const entry = api.log.find((e) => e.id === state.selectedCall);
+  if (!entry) return;
+  const params = entry.params.length
+    ? entry.params.map(([k, v]) => html`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')
+    : html`<tr><td colspan="2" class="muted">${esc(t('apiNoParams'))}</td></tr>`;
+
+  let switcher = '';
+  if (entry.provider === 'osm') {
+    switcher = html`<p class="switcher"><span>${esc(t('apiReprLabel'))}</span>
+      ${api.FORMATS.map((f) => html`<button type="button" data-fmt="${f}" aria-pressed="${state.geoFormat === f}">${f}</button>`).join('')}</p>`;
+  } else if (entry.provider === 'meteo') {
+    switcher = html`<p class="switcher"><span>${esc(t('apiVerbLabel'))}</span>
+      ${['GET', 'POST'].map((v) => html`<button type="button" data-verb="${v}" aria-pressed="${state.weatherVerb === v}">${v}</button>`).join('')}</p>`;
+  }
+
+  el('reqDetail').innerHTML = html`
+    <dl class="anat">
+      <div><dt>${esc(t('apiMethod'))}</dt><dd>${entry.method}</dd></div>
+      <div><dt>${esc(t('apiRoot'))}</dt><dd>${esc(entry.root)}</dd></div>
+      <div><dt>${esc(t('apiPath'))}</dt><dd>${esc(entry.path)}</dd></div>
+      <div><dt>${esc(t('apiStatus'))}</dt><dd class="state-${entry.state}">${entry.status || entry.state}${entry.error ? ' · ' + esc(entry.error) : ''}</dd></div>
+      <div><dt>${esc(t('apiType'))}</dt><dd>${esc(entry.ct)}</dd></div>
+      <div><dt>${esc(t('apiSize'))}</dt><dd>${(entry.bytes / 1024).toFixed(2)} kB</dd></div>
+      <div><dt>${esc(t('apiTime'))}</dt><dd>${entry.ms} ms</dd></div>
+      <div><dt>${esc(t('apiParams'))}</dt><dd>${entry.params.length}</dd></div>
+    </dl>
+    ${entry.waited ? html`<p class="muted">${esc(t('apiThrottled'))} · +${entry.waited}ms</p>` : ''}
+    <table class="ptable">
+      <thead><tr><th>${esc(t('apiParams'))}</th><th></th></tr></thead>
+      <tbody>${params}</tbody>
+    </table>
+    ${switcher}
+    <div>
+      <p class="muted">${esc(t('apiBody'))}</p>
+      <pre class="raw">${esc(entry.body.slice(0, 4000))}${entry.body.length > 4000 ? '\n…' : ''}</pre>
+    </div>`;
+
+  el('reqDetail').querySelectorAll('[data-fmt]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      state.geoFormat = btn.dataset.fmt;
+      const probe = el('q').value.trim() || cityLabel();
+      try { await api.geocode(probe, state.geoFormat); } catch { /* shown in the list */ }
+    });
+  });
+  el('reqDetail').querySelectorAll('[data-verb]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      state.weatherVerb = btn.dataset.verb;
+      try {
+        const { data } = await api.weather(state.city.lat, state.city.lon, { method: state.weatherVerb });
+        state.weather = data;
+        renderWeather();
+      } catch { /* shown in the list */ }
+    });
+  });
+}
+
+function openInspector() {
+  el('inspector').hidden = false;
+  el('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  renderCallList(api.log);
+}
+
+// -------------------------------------------------------------------- boot
+
+function revealCards() {
+  const cards = document.querySelectorAll('.card');
+  document.documentElement.classList.add('js');
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach((card) => card.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (!entry.isIntersecting) return;
+      setTimeout(() => entry.target.classList.add('in'), i * 70);
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  cards.forEach((c) => io.observe(c));
+}
+
+function chooseLang(savedLang) {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if (fromUrl && STR[fromUrl]) return fromUrl;
+  if (savedLang && STR[savedLang]) return savedLang;
+  return navigator.language?.startsWith('ar') ? 'ar' : 'en';
+}
+
+function switchLang() {
+  setLang(lang() === 'ar' ? 'en' : 'ar');
+  applyStrings();
+  fillMethods();
+  fillSources();
+  renderHeader();
+  renderRamadanBadge();
+  renderTimes();
+  renderWeather();
+  renderQibla();
+  if (state.ayah) renderAyah();
+  if (state.month) renderMonth();
+  if (state.selectedCall) renderCallDetail();
+  lastSpokenMinute = null;
+  updateCountdown();
+  savePrefs();
+  const url = new URL(location.href);
+  if (lang() === 'ar') url.searchParams.set('lang', 'ar');
+  else url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+}
+
+function boot() {
+  const savedLang = loadPrefs();
+  setLang(chooseLang(savedLang));
+  if (!state.city) state.city = DEFAULT_CITY;
+
+  applyStrings();
+  fillMethods();
+  fillSources();
+  renderTimes();
+  revealCards();
+
+  el('searchForm').addEventListener('submit', runSearch);
+  el('geoBtn').addEventListener('click', useMyLocation);
+  el('langBtn').addEventListener('click', switchLang);
+  el('method').addEventListener('change', (e) => {
+    state.method = Number(e.target.value);
+    refresh();
+  });
+  el('inspOpen').addEventListener('click', openInspector);
+  el('inspClose').addEventListener('click', () => { el('inspector').hidden = true; });
+  api.onLog((entries) => {
+    if (!el('inspector').hidden) renderCallList(entries);
+  });
+  if (location.hash === '#api') openInspector();
+
+  refresh();
+}
+
+boot();
