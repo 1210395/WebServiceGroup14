@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية · Privacy — Hilal</title>
+<meta name="description" content="What Hilal stores on your device, which third-party APIs your browser contacts, and what it sends them. No accounts, no analytics, no cookies.">
+<link rel="canonical" href="https://ramadan.novus.ps/privacy.html">
+<meta name="theme-color" content="#0c1a15">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .doc { max-width: 46rem; margin-inline: auto; padding: clamp(2rem, 6vw, 4rem) var(--gutter); }
+  .doc h1 { font-family: var(--display-ar); font-size: clamp(2rem, 6vw, 3rem); font-weight: 400; line-height: 1.2; }
+  .doc h2 { font-size: 1.1rem; margin-block: 2.2rem 0.6rem; color: var(--brass-lift); font-weight: 600; }
+  .doc h3 { font-size: 0.95rem; margin-block: 1.4rem 0.4rem; font-weight: 600; }
+  .doc p, .doc li { color: var(--cream-70); font-size: 0.95rem; line-height: 1.8; }
+  .doc ul { padding-inline-start: 1.2rem; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-block: 1rem; }
+  .doc th, .doc td { text-align: start; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .doc th { color: var(--cream-45); font-weight: 400; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .doc td { color: var(--cream-70); }
+  .doc .en { direction: ltr; text-align: left; border-top: 1px solid var(--line-2); margin-top: 3.5rem; padding-top: 2.5rem; }
+  .doc .en h1, .doc .en h2 { font-family: var(--display); }
+  .updated { font-size: 0.8rem; color: var(--cream-45); }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="brand__text"><strong>هلال</strong><small>مواقيت الصلاة والعدّ حتى الإفطار</small></span>
+  </a>
+  <a class="pill" href="./">عودة إلى الصفحة الرئيسية</a>
+</header>
+
+<main class="doc">
+
+  <h1>سياسة الخصوصية</h1>
+  <p class="updated">آخر تحديث: ٢ كانون الأول (ديسمبر) ٢٠٢٦</p>
+
+  <p>
+    هذا الموقع صفحة واحدة تعمل كاملةً في متصفحك. لا يوجد حساب، ولا تسجيل دخول، ولا نموذج يُرسل
+    إلينا شيئًا، ولا أدوات تحليلات، ولا إعلانات، ولا ملفات ارتباط (cookies). لذلك لا تجد هنا
+    لافتة موافقة على الكوكيز: لا يوجد ما نطلب الموافقة عليه.
+  </p>
+
+  <h2>ما يُحفظ على جهازك</h2>
+  <p>
+    نستخدم <code>localStorage</code> بمفتاح واحد اسمه <code>hilal.prefs.v1</code>، يحتوي على:
+    المدينة التي اخترتها واسمها وإحداثياتها، وطريقة حساب المواقيت، ولغة الواجهة. هذه البيانات
+    تبقى على جهازك ولا تصل إلى خادم يملكه الموقع، إذ لا يملك الموقع خادمًا يخزّن بيانات أصلًا.
+    يمكنك محوها بمسح بيانات الموقع من إعدادات متصفحك.
+  </p>
+
+  <h2>الخدمات الخارجية التي يتصل بها متصفحك</h2>
+  <p>
+    المواقيت والآية والطقس تأتي من واجهات برمجية عامة، ويطلبها متصفحك منها مباشرة. هذا يعني
+    أن كل جهة من هذه الجهات ترى عنوان IP الخاص بك ونصّ الطلب، تمامًا كما لو زرت موقعها بنفسك.
+    نحن لا نرى هذه الطلبات ولا نسجّلها.
+  </p>
+  <table>
+    <thead><tr><th>الجهة</th><th>ما يُرسل إليها</th><th>لماذا</th></tr></thead>
+    <tbody>
+      <tr><td>api.aladhan.com</td><td>الإحداثيات، التاريخ، طريقة الحساب، المنطقة الزمنية</td><td>مواقيت الصلاة والتقويم الهجري واتجاه القبلة</td></tr>
+      <tr><td>api.alquran.cloud</td><td>رقم الآية</td><td>نص الآية بالعربية وترجمتها</td></tr>
+      <tr><td>cdn.islamic.network</td><td>رقم الآية</td><td>ملف التلاوة، ولا يُطلب إلا إذا ضغطت «استمع»</td></tr>
+      <tr><td>api.open-meteo.com</td><td>الإحداثيات</td><td>حالة الطقس عند المغرب، والمنطقة الزمنية للمدينة</td></tr>
+      <tr><td>nominatim.openstreetmap.org</td><td>اسم المدينة الذي كتبته</td><td>تحويل الاسم إلى إحداثيات، ولا يُطلب إلا عند البحث</td></tr>
+    </tbody>
+  </table>
+  <p>
+    لكل جهة سياسة خصوصية خاصة بها. الخطوط المستخدمة في الموقع مستضافة على الموقع نفسه، فلا
+    يتصل متصفحك بخدمة خطوط خارجية.
+  </p>
+
+  <h2>الموقع الجغرافي</h2>
+  <p>
+    زر «استخدم موقعي» اختياري. عند الضغط عليه يطلب المتصفح إذنك، وتُستخدم الإحداثيات مرة واحدة
+    لجلب المواقيت والطقس، وتُحفظ على جهازك فقط إن صارت مدينتك المختارة. رفض الإذن لا يمنعك من
+    استخدام الموقع: ابحث عن مدينتك بالاسم.
+  </p>
+
+  <h2>الاستضافة</h2>
+  <p>
+    الموقع مستضاف خلف Cloudflare، التي تعالج بيانات الاتصال التقنية (مثل عنوان IP) لتوصيل
+    الصفحة وحمايتها. خادم الأصل لا يحتفظ بسجل زيارات لهذا الموقع.
+  </p>
+
+  <h2>حقوقك والتواصل</h2>
+  <p>
+    بما أننا لا نجمع بيانات شخصية ولا نخزّنها، لا توجد بيانات لدينا لتطلب نسخة منها أو حذفها.
+    لأي سؤال عن هذه الصفحة: <a href="mailto:ops@novus.ps">ops@novus.ps</a> — Novus، فلسطين.
+  </p>
+
+  <h2>تنبيه بخصوص دقة المواقيت</h2>
+  <p>
+    المواقيت محسوبة بخوارزميات فلكية لا مرصودة بالعين، وتختلف الزوايا والاصطلاحات بين الجهات،
+    وقد تختلف نتيجة الحساب عن تقويم مسجد حيّك بدقائق. تأكّد من الجهة التي تتبعها قبل الاعتماد
+    على هذه المواقيت في الصيام أو الصلاة.
+  </p>
+
+  <section class="en" lang="en" dir="ltr">
+    <h1>Privacy</h1>
+    <p class="updated">Last updated: 2 December 2026</p>
+
+    <p>
+      This is a single page that runs entirely in your browser. There are no accounts, no sign-in,
+      no form that submits anything to us, no analytics, no advertising and no cookies. That is why
+      there is no cookie banner: there is nothing to consent to.
+    </p>
+
+    <h2>What is kept on your device</h2>
+    <p>
+      One <code>localStorage</code> key, <code>hilal.prefs.v1</code>, holding the city you picked
+      with its coordinates, your calculation method and your interface language. It stays on your
+      device. The site has no server-side storage to send it to. Clearing site data in your browser
+      removes it.
+    </p>
+
+    <h2>Third parties your browser contacts</h2>
+    <p>
+      Times, verses and weather come from public APIs that your browser requests directly. Each of
+      those providers therefore sees your IP address and the content of the request, exactly as if
+      you had visited their own website. We neither see nor log those requests.
+    </p>
+    <table>
+      <thead><tr><th>Provider</th><th>What it receives</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>api.aladhan.com</td><td>Coordinates, date, calculation method, timezone</td><td>Prayer times, Hijri date, qibla bearing</td></tr>
+        <tr><td>api.alquran.cloud</td><td>A verse reference</td><td>The verse in Arabic and its translation</td></tr>
+        <tr><td>cdn.islamic.network</td><td>A verse reference</td><td>Recitation audio, requested only if you press Listen</td></tr>
+        <tr><td>api.open-meteo.com</td><td>Coordinates</td><td>Weather at Maghrib, and the city timezone</td></tr>
+        <tr><td>nominatim.openstreetmap.org</td><td>The city name you typed</td><td>Turning that name into coordinates, only when you search</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Each provider has its own privacy policy. Fonts are served from this site, so your browser
+      does not contact a third-party font service.
+    </p>
+
+    <h2>Location</h2>
+    <p>
+      “Use my location” is optional. Pressing it asks your browser for permission; the coordinates
+      are used once to fetch times and weather, and are stored on your device only if they become
+      your selected city. Declining does not block the site — search for your city by name instead.
+    </p>
+
+    <h2>Hosting</h2>
+    <p>
+      The site sits behind Cloudflare, which processes technical connection data such as your IP
+      address in order to deliver and protect the page. The origin server keeps no access log for
+      this site.
+    </p>
+
+    <h2>Your rights and contact</h2>
+    <p>
+      Since we collect and store no personal data, there is nothing held about you to export or
+      erase. Questions about this page: <a href="mailto:ops@novus.ps">ops@novus.ps</a> — Novus, Palestine.
+    </p>
+
+    <h2>About the accuracy of the times</h2>
+    <p>
+      Times are calculated astronomically, not observed. Conventions and angles differ between
+      authorities, so a calculated time can differ from your local mosque’s timetable by minutes.
+      Check against the authority you follow before relying on these times for fasting or prayer.
+    </p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__meta">
+    <p><a href="./">هلال · Hilal</a></p>
+    <p class="foot__by">Built for COM4381 Web Services Technologies · <a href="https://novus.ps" rel="noopener">Novus</a></p>
+  </div>
+</footer>
+</body>
+</html>
