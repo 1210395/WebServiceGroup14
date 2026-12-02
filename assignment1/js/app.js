@@ -1,14 +1,14 @@
-import * as api from './api.js?v=11';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=11';
+import * as api from './api.js?v=12';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=12';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=11';
-import { buildIcs } from './ics.js?v=11';
-import { dialSvg } from './dial.js?v=11';
-import * as notify from './notify.js?v=11';
-import * as compass from './compass.js?v=11';
+} from './clock.js?v=12';
+import { buildIcs } from './ics.js?v=12';
+import { dialSvg } from './dial.js?v=12';
+import * as notify from './notify.js?v=12';
+import * as compass from './compass.js?v=12';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -110,6 +110,9 @@ function applyStrings() {
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach((node) => {
+    node.alt = t(node.dataset.i18nAlt);
   });
   document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
     node.setAttribute('aria-label', t(node.dataset.i18nAria));

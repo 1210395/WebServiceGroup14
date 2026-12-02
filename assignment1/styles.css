@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=11"),
+    url("assets/lattice.svg?v=12"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=11") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=11") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=12") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=12") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -1109,3 +1109,76 @@ main { position: relative; z-index: 2; }
 .hourly__hour { font-size: 0.64rem; color: var(--cream-45); }
 .hourly__list li.is-centre .hourly__temp { color: var(--brass-lift); }
 .hourly__list li.is-centre .hourly__bar { background: linear-gradient(#fff, var(--brass)); }
+
+/* ================================================================ imagery */
+
+.band--photo { padding-block: clamp(2rem, 5vw, 3.5rem); }
+
+.photo {
+  margin: 0;
+  display: grid;
+  gap: clamp(1.4rem, 3vw, 2.5rem);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .photo { grid-template-columns: 1.05fr 1fr; }
+  /* The lantern sits right of centre in the frame, so the text takes the left
+     and the picture keeps its own negative space. */
+  .photo img { order: 2; }
+}
+
+.photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--line);
+  /* The source is warmer and more saturated than the rest of the page. */
+  filter: saturate(0.82) contrast(1.04);
+}
+
+.photo figcaption { max-width: 44rem; }
+.photo figcaption h2 {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-block-end: 0.8rem;
+}
+[dir="rtl"] .photo figcaption h2 { font-family: var(--display-ar); letter-spacing: 0; line-height: 1.45; }
+.photo figcaption p { margin: 0; color: var(--cream-70); font-size: 0.95rem; line-height: 1.8; }
+
+/* A full-bleed close, dimmed so the footer still reads as the end of the page. */
+.strip {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  border-block: 1px solid var(--line);
+}
+.strip img {
+  width: 100%;
+  height: clamp(190px, 30vw, 330px);
+  object-fit: cover;
+  object-position: center 38%;
+  display: block;
+  filter: saturate(0.72) brightness(0.72);
+}
+.strip figcaption {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding: 2.5rem var(--gutter) 0.9rem;
+  background: linear-gradient(transparent, rgba(12, 26, 21, 0.92));
+  font-size: 0.76rem;
+  color: var(--cream-70);
+  max-width: 78rem;
+  margin-inline: auto;
+}
+
+.foot__credits h2 { margin-block-end: 0.9rem; }
+.foot__credits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.foot__credits li { font-size: 0.78rem; color: var(--cream-45); line-height: 1.6; }
+
+@media (min-width: 820px) {
+  .foot { grid-template-columns: 1.3fr 1fr 1fr; }
+}

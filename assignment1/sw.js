@@ -8,7 +8,7 @@
  * different key and can never be mistaken for today's.
  */
 
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'hilal-shell-' + VERSION;
 const DATA_CACHE = 'hilal-data-' + VERSION;
 
@@ -16,17 +16,17 @@ const SHELL = [
   './',
   'index.html',
   'privacy.html',
-  'styles.css?v=11',
-  'assets/fonts.css?v=11',
-  'js/app.js?v=11',
-  'js/motion.js?v=11',
-  'js/api.js?v=11',
-  'js/clock.js?v=11',
-  'js/i18n.js?v=11',
-  'js/ics.js?v=11',
-  'js/dial.js?v=11',
-  'js/notify.js?v=11',
-  'js/compass.js?v=11',
+  'styles.css?v=12',
+  'assets/fonts.css?v=12',
+  'js/app.js?v=12',
+  'js/motion.js?v=12',
+  'js/api.js?v=12',
+  'js/clock.js?v=12',
+  'js/i18n.js?v=12',
+  'js/ics.js?v=12',
+  'js/dial.js?v=12',
+  'js/notify.js?v=12',
+  'js/compass.js?v=12',
   'assets/favicon.svg',
   'assets/mark.svg',
   'assets/lattice.svg',
@@ -37,6 +37,10 @@ const SHELL = [
   'assets/fonts/ibm-plex-sans-arabic-700-arabic.woff2',
   'assets/fonts/amiri-400-arabic.woff2',
   'assets/fonts/fraunces-300-700-latin.woff2',
+  'assets/img/lantern-900.webp',
+  'assets/img/lantern-1600.webp',
+  'assets/img/street-900.webp',
+  'assets/img/street-1600.webp',
   'manifest.webmanifest',
 ];
 

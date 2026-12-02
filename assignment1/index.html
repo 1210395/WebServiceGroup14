@@ -34,8 +34,8 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=11">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="assets/fonts.css?v=12">
+<link rel="stylesheet" href="styles.css?v=12">
 
 <script type="application/ld+json">
 {
@@ -219,6 +219,21 @@
 
   </div>
 
+  <section class="band band--photo">
+    <figure class="photo">
+      <img src="assets/img/lantern-1600.webp"
+           srcset="assets/img/lantern-900.webp 900w, assets/img/lantern-1600.webp 1600w"
+           sizes="(min-width: 900px) 52vw, 100vw"
+           width="1600" height="949" loading="lazy" decoding="async"
+           alt="" data-i18n-alt="photoAlt">
+      <figcaption>
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="photoKicker">Why a lantern</span></p>
+        <h2 data-i18n="photoTitle">The fanous came from a street, not a scripture</h2>
+        <p data-i18n="photoBody"></p>
+      </figcaption>
+    </figure>
+  </section>
+
   <section class="band band--week">
     <div class="band__head">
       <h2 data-i18n="bandWeek">The next seven days</h2>
@@ -280,10 +295,27 @@
   </div>
 </section>
 
+<figure class="strip">
+  <img src="assets/img/street-1600.webp"
+       srcset="assets/img/street-900.webp 900w, assets/img/street-1600.webp 1600w"
+       sizes="100vw" width="1600" height="899" loading="lazy" decoding="async"
+       alt="" data-i18n-alt="streetAlt">
+  <figcaption data-i18n="streetCaption"></figcaption>
+</figure>
+
 <footer class="foot">
   <div class="foot__sources">
     <h2 data-i18n="sourcesTitle">Where the data comes from</h2>
     <ul id="sources"></ul>
+  </div>
+  <div class="foot__credits">
+    <h2 data-i18n="credits">Photographs</h2>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Fanous_Ramadan.jpg" rel="noopener nofollow" target="_blank">Fanous Ramadan</a>
+        — Ibrahim.ID, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license" target="_blank">CC BY-SA 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:El_moez_street_..jpg" rel="noopener nofollow" target="_blank">El moez street</a>
+        — Maro tharwat, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license" target="_blank">CC BY-SA 3.0</a></li>
+    </ul>
   </div>
   <div class="foot__meta">
     <p>
@@ -298,7 +330,7 @@
   </div>
 </footer>
 
-<script type="module" src="js/app.js?v=11"></script>
-<script type="module" src="js/motion.js?v=11"></script>
+<script type="module" src="js/app.js?v=12"></script>
+<script type="module" src="js/motion.js?v=12"></script>
 </body>
 </html>

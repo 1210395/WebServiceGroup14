@@ -148,6 +148,14 @@ export const STR = {
 
     hourlyTitle: 'Around iftar',
 
+    photoKicker: 'Why a lantern',
+    photoTitle: 'The fanous came from a street, not a scripture',
+    photoBody: 'The word is Greek before it is Arabic — phanos, a light. Cairo tells it that people came out with lanterns to greet the Fatimid caliph al-Muizz when he arrived during Ramadan, and a thousand years later the fanous is the one object that says Ramadan as plainly as the crescent does. That is why it sits in this page\u2019s mark.',
+    photoAlt: 'A pierced metal Ramadan lantern lit from inside, throwing coloured light across a dark wall.',
+    streetAlt: 'Minarets on al-Muizz street in Cairo lit at night, with a thin crescent moon above them.',
+    streetCaption: 'Al-Muizz street, Cairo — the crescent above the minarets that gave the lantern its home.',
+    credits: 'Photographs',
+
     bandFaq: 'Questions people actually ask',
     faq1Q: 'Why do these differ from my mosque by a few minutes?',
     faq1A: 'Because a prayer time is a calculation, not a fact. Authorities disagree on the sun’s angle below the horizon at dawn and dusk, and many mosques round to the nearest five minutes or follow local observation. Pick the authority your mosque follows in the header and the gap usually closes.',
@@ -305,6 +313,14 @@ export const STR = {
     mNote: 'غيّر الجهة من أعلى الصفحة ليُعاد حساب كل رقم فيها على الزوايا الجديدة.',
 
     hourlyTitle: 'حول الإفطار',
+
+    photoKicker: 'لماذا الفانوس',
+    photoTitle: 'الفانوس جاء من الشارع لا من النصّ',
+    photoBody: 'الكلمة يونانية قبل أن تكون عربية — فانوس أي الضوء. وتروي القاهرة أن أهلها خرجوا بالفوانيس لاستقبال المعزّ لدين الله الفاطمي حين قدم في رمضان، وبعد ألف عام صار الفانوس أكثر ما يقول «رمضان» وضوحًا بعد الهلال. ولهذا هو علامة هذه الصفحة.',
+    photoAlt: 'فانوس رمضان معدني مُفرَّغ مضاء من الداخل، يلقي ضوءًا ملوّنًا على جدار معتم.',
+    streetAlt: 'مآذن شارع المعزّ في القاهرة مضاءة ليلًا، وفوقها هلال رفيع.',
+    streetCaption: 'شارع المعزّ، القاهرة — الهلال فوق المآذن التي منها جاء الفانوس.',
+    credits: 'الصور',
 
     bandFaq: 'أسئلة يسألها الناس فعلًا',
     faq1Q: 'لماذا تختلف هذه المواقيت عن مسجدي بدقائق؟',
