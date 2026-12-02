@@ -34,8 +34,8 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=6">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="assets/fonts.css?v=10">
+<link rel="stylesheet" href="styles.css?v=10">
 
 <script type="application/ld+json">
 {
@@ -50,6 +50,39 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
   "description": "Prayer times, iftar countdown, verse of the day and the qibla bearing for any city.",
   "publisher": { "@type": "Organization", "name": "Novus", "url": "https://novus.ps" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do these prayer times differ from my mosque by a few minutes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A prayer time is a calculation, not a fact. Authorities disagree on the sun's angle below the horizon at dawn and dusk, and many mosques round to the nearest five minutes or follow local observation. Selecting the authority your mosque follows usually closes the gap." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Imsak, and is it when I must stop eating?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Imsak is a precautionary few minutes before Fajr, not a separate ruling. The fast begins at Fajr. Imsak is shown as calculated, ten minutes before Fajr by default." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which prayer time calculation method should I choose?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Whichever your local authority uses. Umm al-Qura is followed across the Gulf; much of the Levant and North Africa follows the Egyptian General Authority of Survey." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Hilal work without an internet connection?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, after the first visit. The page and the most recent answers are stored in the browser, so a later visit works with the network off, and it can be installed as an app." }
+    },
+    {
+      "@type": "Question",
+      "name": "Where are my coordinates sent?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Directly from your browser to the four public APIs credited on the page. There is no server behind the site to store anything, and the origin keeps no access log." }
+    }
+  ]
 }
 </script>
 </head>
@@ -123,6 +156,14 @@
    </div>
   </section>
 
+  <section class="band band--day">
+    <div class="band__head">
+      <h2 data-i18n="bandDay">The shape of the day</h2>
+      <p data-i18n="bandDaySub">Midnight to midnight.</p>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
   <div class="bento">
 
     <section class="card card--times" id="times">
@@ -178,6 +219,50 @@
 
   </div>
 
+  <section class="band band--week">
+    <div class="band__head">
+      <h2 data-i18n="bandWeek">The next seven days</h2>
+      <p data-i18n="bandWeekSub">How the fast shifts across the week.</p>
+    </div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="band band--method">
+    <div class="band__head">
+      <h2 data-i18n="bandMethod">How these times are computed</h2>
+      <p data-i18n="bandMethodSub">The parameters behind the numbers.</p>
+    </div>
+    <div class="method" id="methodPanel"></div>
+  </section>
+
+  <section class="band band--faq">
+    <div class="band__head">
+      <h2 data-i18n="bandFaq">Questions people actually ask</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary data-i18n="faq1Q">Why do these differ from my mosque?</summary>
+        <p data-i18n="faq1A"></p>
+      </details>
+      <details>
+        <summary data-i18n="faq2Q">What is Imsak?</summary>
+        <p data-i18n="faq2A"></p>
+      </details>
+      <details>
+        <summary data-i18n="faq3Q">Which method should I choose?</summary>
+        <p data-i18n="faq3A"></p>
+      </details>
+      <details>
+        <summary data-i18n="faq4Q">Does it work offline?</summary>
+        <p data-i18n="faq4A"></p>
+      </details>
+      <details>
+        <summary data-i18n="faq5Q">Where do my coordinates go?</summary>
+        <p data-i18n="faq5A"></p>
+      </details>
+    </div>
+  </section>
+
   <p class="disclaimer" data-i18n="disclaimer">
     Times are calculated, not observed.
   </p>
@@ -213,7 +298,7 @@
   </div>
 </footer>
 
-<script type="module" src="js/app.js?v=6"></script>
-<script type="module" src="js/motion.js?v=6"></script>
+<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/motion.js?v=10"></script>
 </body>
 </html>

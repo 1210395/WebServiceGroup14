@@ -1,14 +1,14 @@
-import * as api from './api.js?v=6';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=6';
+import * as api from './api.js?v=10';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=10';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=6';
-import { buildIcs } from './ics.js?v=6';
-import { dialSvg } from './dial.js?v=6';
-import * as notify from './notify.js?v=6';
-import * as compass from './compass.js?v=6';
+} from './clock.js?v=10';
+import { buildIcs } from './ics.js?v=10';
+import { dialSvg } from './dial.js?v=10';
+import * as notify from './notify.js?v=10';
+import * as compass from './compass.js?v=10';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -35,6 +35,7 @@ const state = {
   monthView: 'greg',
   heading: null,
   compassLive: false,
+  week: null,
 };
 
 let installPrompt = null;
@@ -224,6 +225,70 @@ function moveDialHands(secondsOfDay) {
   }
 }
 
+const DAY_MINUTES = 1440;
+const pct = (minutes) => (minutes / DAY_MINUTES) * 100;
+
+/** Pack labels into the first lane where the previous one has cleared. */
+function assignLanes(events, minGapMinutes = 110, lanes = 3) {
+  const lastInLane = new Array(lanes).fill(-Infinity);
+  return events.map((e) => {
+    for (let lane = 0; lane < lanes; lane++) {
+      if (e.minutes - lastInLane[lane] >= minGapMinutes) {
+        lastInLane[lane] = e.minutes;
+        return lane;
+      }
+    }
+    lastInLane[lanes - 1] = e.minutes;
+    return lanes - 1;
+  });
+}
+
+function renderTimeline() {
+  const box = el('timeline');
+  if (!box) return;
+  if (!state.timings) { box.innerHTML = '<span class="skeleton" style="width:100%"></span>'; return; }
+
+  const events = buildEvents(state.timings.timings);
+  const imsak = events.find((e) => e.key === 'imsak');
+  const maghrib = events.find((e) => e.key === 'maghrib');
+  const nowMinutes = citySecondsOfDay(state.utcOffset) / 60;
+
+  const fast = imsak && maghrib
+    ? html`<span class="timeline__fast" style="--from:${pct(imsak.minutes).toFixed(2)}%;--to:${pct(maghrib.minutes).toFixed(2)}%">
+        <span class="timeline__fastLabel">${esc(t('fastWindow'))} · ${esc(fastLength(imsak, maghrib))}</span>
+      </span>`
+    : '';
+
+  const lanes = assignLanes(events);
+  const marks = events.map((e, i) => html`
+    <span class="timeline__mark" data-lane="${lanes[i]}" style="--at:${pct(e.minutes).toFixed(2)}%">
+      <span class="timeline__tick"></span>
+      <span class="timeline__label">
+        <span class="timeline__name">${esc(t(e.key))}</span>
+        <bdi class="num">${esc(fmtClock(e.hhmm, lang()))}</bdi>
+      </span>
+    </span>`).join('');
+
+  box.innerHTML = html`
+    <div class="timeline__track">
+      ${fast}
+      ${marks}
+      <span class="timeline__now" style="--at:${pct(nowMinutes).toFixed(2)}%">
+        <span class="timeline__nowLabel">${esc(t('nowMarker'))}</span>
+      </span>
+    </div>
+    <div class="timeline__axis">
+      <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+    </div>`;
+}
+
+function fastLength(imsak, maghrib) {
+  const minutes = maghrib.minutes - imsak.minutes;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return lang() === 'ar' ? `${h} س ${m} د` : `${h}h ${m}m`;
+}
+
 function renderTimes() {
   const list = el('timesList');
   if (!state.timings) {
@@ -271,6 +336,78 @@ const WEATHER_WORDS = {
   96: { en: 'Thunderstorm with hail', ar: 'عاصفة رعدية مع برد' },
   99: { en: 'Thunderstorm with hail', ar: 'عاصفة رعدية مع برد' },
 };
+
+const WEEKDAYS = {
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+};
+
+function renderWeek() {
+  const box = el('week');
+  if (!box) return;
+  if (!state.week || !state.week.length) {
+    box.innerHTML = '<span class="skeleton" style="width:100%"></span>';
+    return;
+  }
+
+  const rows = state.week.map((day, i) => {
+    const imsak = toMinutes(day.timings.Imsak);
+    const maghrib = toMinutes(day.timings.Maghrib);
+    const length = maghrib - imsak;
+    const previous = i > 0
+      ? toMinutes(state.week[i - 1].timings.Maghrib) - toMinutes(state.week[i - 1].timings.Imsak)
+      : length;
+    const delta = length - previous;
+    const [d, m, y] = day.date.gregorian.date.split('-');
+    const weekday = WEEKDAYS[lang()][new Date(`${y}-${m}-${d}T12:00:00`).getDay()];
+    const trend = delta === 0
+      ? t('weekSame')
+      : (delta > 0 ? '+' : '−') + Math.abs(delta) + (lang() === 'ar' ? ' د' : 'm');
+
+    return html`
+      <li class="week__day ${i === 0 ? 'is-today' : ''}">
+        <p class="week__name">${esc(weekday)}</p>
+        <p class="week__date"><bdi class="num">${esc(d + '/' + m)}</bdi></p>
+        <dl class="week__times">
+          <div><dt>${esc(t('imsak'))}</dt><dd><bdi class="num">${esc(fmtClock(day.timings.Imsak, lang()))}</bdi></dd></div>
+          <div><dt>${esc(t('maghrib'))}</dt><dd><bdi class="num">${esc(fmtClock(day.timings.Maghrib, lang()))}</bdi></dd></div>
+        </dl>
+        <p class="week__len">
+          <bdi class="num">${Math.floor(length / 60)}${lang() === 'ar' ? ' س ' : 'h '}${length % 60}${lang() === 'ar' ? ' د' : 'm'}</bdi>
+          <span class="week__trend ${delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}">${esc(trend)}</span>
+        </p>
+      </li>`;
+  }).join('');
+
+  box.innerHTML = `<ol class="week__list">${rows}</ol>`;
+}
+
+// ------------------------------------------------------------- method panel
+
+function renderMethod() {
+  const box = el('methodPanel');
+  if (!box) return;
+  const meta = state.timings?.meta;
+  if (!meta) { box.innerHTML = '<span class="skeleton" style="width:60%"></span>'; return; }
+
+  const isha = meta.method?.params?.Isha;
+  const row = (label, value) => html`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+
+  box.innerHTML = html`
+    <dl class="method__grid">
+      ${row(t('mAuthority'), meta.method?.name || '—')}
+      ${row(t('mFajrAngle'), meta.method?.params?.Fajr != null ? meta.method.params.Fajr + '°' : '—')}
+      ${row(t('mIshaParam'), typeof isha === 'number' ? isha + '°' : (isha || '—'))}
+      ${row(t('mSchool'), meta.school || '—')}
+      ${row(t('mMidnight'), meta.midnightMode || '—')}
+      ${row(t('mLatAdj'), meta.latitudeAdjustmentMethod || '—')}
+      ${row(t('mCoords'), Number(meta.latitude).toFixed(4) + ', ' + Number(meta.longitude).toFixed(4))}
+      ${row(t('mTz'), meta.timezone || '—')}
+      ${row(t('mElevation'), state.weather?.elevation != null ? Math.round(state.weather.elevation) + ' m' : '—')}
+      ${row(t('mSource'), 'AlAdhan /v1/timings')}
+    </dl>
+    <p class="method__note">${esc(t('mNote'))}</p>`;
+}
 
 function renderTimesTools() {
   const box = el('timesTools');
@@ -387,11 +524,41 @@ function renderWeather() {
   box.innerHTML = html`
     <p class="weather__temp">${Math.round(hourly.temperature_2m[index])}°<span class="muted" style="font-size:1rem">C</span></p>
     <p class="weather__desc">${esc(pick(words))}</p>
+    ${hourlyStrip(hourly, index)}
     <ul class="weather__rows">
       <li>${esc(t('feelsWind'))} <bdi class="num">${Math.round(hourly.wind_speed_10m[index])} km/h</bdi></li>
       <li>${esc(t('feelsRain'))} <bdi class="num">${Math.round(hourly.precipitation_probability[index] ?? 0)}%</bdi></li>
       <li>${esc(t('maghrib'))} <bdi class="num">${esc(fmtClock(state.timings.timings.Maghrib, lang()))}</bdi></li>
     </ul>`;
+}
+
+/** Five hours centred on Maghrib, so the gap in this card carries real data. */
+function hourlyStrip(hourly, centre) {
+  const from = Math.max(0, centre - 2);
+  const slice = hourly.time.slice(from, from + 5).map((iso, i) => ({
+    iso,
+    temp: hourly.temperature_2m[from + i],
+    rain: hourly.precipitation_probability[from + i] ?? 0,
+    isCentre: from + i === centre,
+  }));
+  if (slice.length < 2) return '';
+
+  const temps = slice.map((h) => h.temp);
+  const low = Math.min(...temps);
+  const span = Math.max(1, Math.max(...temps) - low);
+
+  return html`
+    <div class="hourly">
+      <p class="hourly__title">${esc(t('hourlyTitle'))}</p>
+      <ol class="hourly__list">
+        ${slice.map((h) => html`
+          <li class="${h.isCentre ? 'is-centre' : ''}">
+            <span class="hourly__temp"><bdi class="num">${Math.round(h.temp)}°</bdi></span>
+            <span class="hourly__bar" style="--h:${(18 + ((h.temp - low) / span) * 42).toFixed(0)}px"></span>
+            <span class="hourly__hour"><bdi class="num">${esc(h.iso.slice(11, 16))}</bdi></span>
+          </li>`).join('')}
+      </ol>
+    </div>`;
 }
 
 function renderQibla() {
@@ -583,6 +750,8 @@ function updateCountdown() {
   const { h, m, s } = fmtCountdown(next.inSeconds);
   el('countdown').textContent = [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
   renderDials(events, citySecondsOfDay(state.utcOffset));
+  const nowMark = document.querySelector('.timeline__now');
+  if (nowMark) nowMark.style.setProperty('--at', pct(citySecondsOfDay(state.utcOffset) / 60).toFixed(2) + '%');
   el('dialCaption').textContent = state.tz
     ? (lang() === 'ar' ? `القوس من الفجر إلى المغرب · ${state.tz}` : `Fajr to Maghrib · ${state.tz}`)
     : '';
@@ -646,6 +815,8 @@ async function refresh() {
   renderTimes();
   renderTimesTools();
   renderWeather();
+  renderTimeline();
+  renderMethod();
   startCountdown();
   applyReminders();
   savePrefs();
@@ -656,6 +827,7 @@ async function refresh() {
   loadAyah();
   loadQibla(lat, lon);
   loadMonth(lat, lon);
+  loadWeek(lat, lon);
   loadRamadanStart();
 }
 
@@ -698,6 +870,32 @@ async function loadMonth(lat, lon) {
     renderMonth();
   } catch {
     el('month').innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`;
+  }
+}
+
+/**
+ * The real next seven days, independent of whichever month the card is showing.
+ * Near the end of a month this needs the following month too; the service
+ * worker serves the repeat of the current month from cache.
+ */
+async function loadWeek(lat, lon) {
+  const now = new Date();
+  try {
+    const { data } = await api.monthCalendar(lat, lon, {
+      year: now.getFullYear(), month: now.getMonth() + 1, method: state.method, tz: state.tz,
+    });
+    let days = data.filter((d) => Number(d.date.gregorian.date.slice(0, 2)) >= now.getDate());
+    if (days.length < 7) {
+      const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const more = await api.monthCalendar(lat, lon, {
+        year: next.getFullYear(), month: next.getMonth() + 1, method: state.method, tz: state.tz,
+      });
+      days = days.concat(more.data);
+    }
+    state.week = days.slice(0, 7);
+    renderWeek();
+  } catch {
+    el('week').innerHTML = html`<p class="muted">${esc(t('failTitle'))}</p>`;
   }
 }
 
@@ -907,6 +1105,9 @@ function switchLang() {
   renderTimes();
   renderTimesTools();
   renderWeather();
+  renderTimeline();
+  renderWeek();
+  renderMethod();
   renderQibla();
   if (state.ayah) renderAyah();
   if (state.month) renderMonth();
@@ -929,6 +1130,9 @@ function boot() {
   fillMethods();
   fillSources();
   renderTimes();
+  renderTimeline();
+  renderWeek();
+  renderMethod();
   revealCards();
 
   el('searchForm').addEventListener('submit', runSearch);
