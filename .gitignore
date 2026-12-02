@@ -1,0 +1,8 @@
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# nothing here needs installing, but just in case someone runs npm
+node_modules/

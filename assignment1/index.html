@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hilal — prayer times, iftar countdown and a verse for the day</title>
+<meta name="description" content="Prayer times and the iftar countdown for any city, with the weather at Maghrib, a verse of the day in Arabic and English, the qibla bearing, and the whole month as a calendar file.">
+<link rel="canonical" href="https://ramadan.novus.ps/">
+<link rel="alternate" hreflang="en" href="https://ramadan.novus.ps/">
+<link rel="alternate" hreflang="ar" href="https://ramadan.novus.ps/?lang=ar">
+<link rel="alternate" hreflang="x-default" href="https://ramadan.novus.ps/">
+<meta name="theme-color" content="#0c1a15">
+<meta name="color-scheme" content="dark">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hilal">
+<meta property="og:title" content="Hilal — prayer times and the iftar countdown">
+<meta property="og:description" content="Prayer times for any city, the countdown to iftar, the weather at Maghrib and a verse for the day, in Arabic and English.">
+<meta property="og:url" content="https://ramadan.novus.ps/">
+<meta property="og:image" content="https://ramadan.novus.ps/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_PS">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="styles.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Hilal",
+  "alternateName": "هلال",
+  "url": "https://ramadan.novus.ps/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["ar", "en"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
+  "description": "Prayer times, iftar countdown, verse of the day and the qibla bearing for any city.",
+  "publisher": { "@type": "Organization", "name": "Novus", "url": "https://novus.ps" }
+}
+</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="scrollbar" aria-hidden="true"></div>
+
+<a class="skip" href="#times">Skip to today’s times</a>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand__mark" id="brandDial" aria-hidden="true"></span>
+    <span class="brand__text">
+      <strong data-i18n="brand">Hilal</strong>
+      <small data-i18n="tagline">Prayer times, iftar countdown and a verse for the day</small>
+    </span>
+  </a>
+  <div class="topbar__tools">
+    <label class="select">
+      <span class="select__label" data-i18n="methodLabel">Calculation method</span>
+      <select id="method"></select>
+    </label>
+    <button id="langBtn" class="pill" type="button" data-i18n="langToggle" data-i18n-aria="langToggleAria">العربية</button>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+   <div class="hero__grid">
+    <div class="hero__words">
+    <p class="eyebrow" id="ramadanBadge"><span class="eyebrow__dot" aria-hidden="true"></span><span id="ramadanText">—</span></p>
+
+    <h1 class="hero__next">
+      <span class="hero__label" id="nextLabel" data-i18n="nextUp">Next</span>
+      <span class="hero__name" id="nextName">—</span>
+    </h1>
+
+    <p class="hero__count" aria-hidden="true"><span id="countdown">--:--:--</span></p>
+    <output class="sr" id="countdownSpoken" aria-live="polite"></output>
+
+    <p class="hero__where">
+      <span id="cityName">—</span>
+      <span class="hero__sep" aria-hidden="true">·</span>
+      <span id="dateLine">—</span>
+    </p>
+
+    <form class="search" id="searchForm" role="search">
+      <label class="sr" for="q" data-i18n="searchLabel">Your city</label>
+      <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+             data-i18n-placeholder="searchPlaceholder" placeholder="Ramallah, Gaza, Amman, Dubai…">
+      <button class="btn" type="submit">
+        <span data-i18n="searchBtn">Find</span>
+        <span class="btn__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+      <button class="ghost" id="geoBtn" type="button" data-i18n="useMyLocation">Use my location</button>
+    </form>
+    <p class="search__msg" id="searchMsg" role="status"></p>
+    <ul class="results" id="results"></ul>
+    </div>
+
+    <figure class="hero__dial">
+      <div class="dial" id="heroDial"></div>
+      <figcaption id="dialCaption" class="dial__caption"></figcaption>
+    </figure>
+   </div>
+  </section>
+
+  <div class="bento">
+
+    <section class="card card--times" id="times">
+      <div class="card__in">
+        <div class="card__head">
+          <h2 data-i18n="timesTitle">Today’s times</h2>
+          <p data-i18n="timesSub">Computed for your coordinates, in your local time</p>
+        </div>
+        <ol class="times" id="timesList"></ol>
+      </div>
+    </section>
+
+    <section class="card card--weather">
+      <div class="card__in">
+        <div class="card__head">
+          <h2 data-i18n="weatherTitle">Weather at iftar</h2>
+          <p data-i18n="weatherSub">The hour Maghrib falls in</p>
+        </div>
+        <div class="weather" id="weather"></div>
+      </div>
+    </section>
+
+    <section class="card card--qibla">
+      <div class="card__in">
+        <div class="card__head">
+          <h2 data-i18n="qiblaTitle">Qibla</h2>
+          <p data-i18n="qiblaSub">Bearing from true north to the Kaaba</p>
+        </div>
+        <div class="qibla" id="qibla"></div>
+      </div>
+    </section>
+
+    <section class="card card--ayah">
+      <div class="card__in">
+        <div class="card__head">
+          <h2 data-i18n="ayahTitle">Verse of the day</h2>
+          <p id="ayahRef"></p>
+        </div>
+        <blockquote class="ayah" id="ayah"></blockquote>
+      </div>
+    </section>
+
+    <section class="card card--month">
+      <div class="card__in">
+        <div class="card__head">
+          <h2 data-i18n="calTitle">Whole month</h2>
+          <p data-i18n="calSub">Every day of the month, and a calendar file you can subscribe to</p>
+        </div>
+        <div class="month" id="month"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="disclaimer" data-i18n="disclaimer">
+    Times are calculated, not observed.
+  </p>
+</main>
+
+<section class="inspector" id="inspector" hidden>
+  <div class="inspector__bar">
+    <h2 data-i18n="apiTitle">Request inspector</h2>
+    <p data-i18n="apiSub">Every REST call this page made, as it was made</p>
+    <button class="ghost" id="inspClose" type="button" data-i18n="apiClose">Close</button>
+  </div>
+  <div class="inspector__body">
+    <ol class="reqs" id="reqs"></ol>
+    <div class="req" id="reqDetail"><p class="muted" data-i18n="apiEmpty">Pick a call to take it apart.</p></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot__sources">
+    <h2 data-i18n="sourcesTitle">Where the data comes from</h2>
+    <ul id="sources"></ul>
+  </div>
+  <div class="foot__meta">
+    <p>
+      <a href="privacy.html" data-i18n="privacy">Privacy</a>
+      <span aria-hidden="true">·</span>
+      <button class="linkish" id="inspOpen" type="button" data-i18n="apiOpen">Open the request inspector</button>
+    </p>
+    <p class="foot__by">
+      Built for COM4381 Web Services Technologies ·
+      <a href="https://novus.ps" rel="noopener">Novus</a>
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/motion.js"></script>
+</body>
+</html>

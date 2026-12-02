@@ -1,0 +1,11 @@
+{
+  "name": "hilal-ramadan-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "COM4381 Project 1 - bilingual REST client: prayer times, iftar countdown, daily ayah, weather at iftar. No dependencies, no build step.",
+  "scripts": {
+    "test": "node test/core.test.mjs",
+    "serve": "python -m http.server 8080"
+  }
+}
