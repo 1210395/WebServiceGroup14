@@ -9,6 +9,10 @@
 <link rel="alternate" hreflang="en" href="https://ramadan.novus.ps/">
 <link rel="alternate" hreflang="ar" href="https://ramadan.novus.ps/?lang=ar">
 <link rel="alternate" hreflang="x-default" href="https://ramadan.novus.ps/">
+<link rel="preconnect" href="https://api.aladhan.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="dns-prefetch" href="https://api.alquran.cloud">
+<link rel="dns-prefetch" href="https://nominatim.openstreetmap.org">
 <meta name="theme-color" content="#0c1a15">
 <meta name="color-scheme" content="dark">
 
@@ -30,8 +34,8 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=2">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="assets/fonts.css?v=4">
+<link rel="stylesheet" href="styles.css?v=4">
 
 <script type="application/ld+json">
 {
@@ -68,9 +72,12 @@
       <span class="select__label" data-i18n="methodLabel">Calculation method</span>
       <select id="method"></select>
     </label>
+    <button id="installBtn" class="pill" type="button" hidden data-i18n="install">Install app</button>
     <button id="langBtn" class="pill" type="button" data-i18n="langToggle" data-i18n-aria="langToggleAria">العربية</button>
   </div>
 </header>
+
+<p class="offline" id="offline" role="status" hidden data-i18n="offlineNote">Offline</p>
 
 <main>
 
@@ -125,6 +132,7 @@
           <p data-i18n="timesSub">Computed for your coordinates, in your local time</p>
         </div>
         <ol class="times" id="timesList"></ol>
+        <div class="tools" id="timesTools"></div>
       </div>
     </section>
 
@@ -205,7 +213,7 @@
   </div>
 </footer>
 
-<script type="module" src="js/app.js?v=2"></script>
-<script type="module" src="js/motion.js?v=2"></script>
+<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/motion.js?v=4"></script>
 </body>
 </html>

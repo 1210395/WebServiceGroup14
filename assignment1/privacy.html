@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#0c1a15">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/fonts.css?v=2">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="assets/fonts.css?v=4">
+<link rel="stylesheet" href="styles.css?v=4">
 <style>
   .doc { max-width: 46rem; margin-inline: auto; padding: clamp(2rem, 6vw, 4rem) var(--gutter); }
   .doc h1 { font-family: var(--display-ar); font-size: clamp(2rem, 6vw, 3rem); font-weight: 400; line-height: 1.2; }
@@ -51,10 +51,27 @@
 
   <h2>ما يُحفظ على جهازك</h2>
   <p>
-    نستخدم <code>localStorage</code> بمفتاح واحد اسمه <code>hilal.prefs.v1</code>، يحتوي على:
-    المدينة التي اخترتها واسمها وإحداثياتها، وطريقة حساب المواقيت، ولغة الواجهة. هذه البيانات
-    تبقى على جهازك ولا تصل إلى خادم يملكه الموقع، إذ لا يملك الموقع خادمًا يخزّن بيانات أصلًا.
-    يمكنك محوها بمسح بيانات الموقع من إعدادات متصفحك.
+    نستخدم <code>localStorage</code> بمفتاحين:
+  </p>
+  <ul>
+    <li><code>hilal.prefs.v1</code> — المدينة التي اخترتها وإحداثياتها، وطريقة الحساب، ولغة
+      الواجهة، وإعداد التنبيهات.</li>
+    <li><code>hilal.lastday.v1</code> — مواقيت اليوم الحالي كما وصلت آخر مرة، لتُعرض إن فتحت
+      الصفحة بلا اتصال.</li>
+  </ul>
+  <p>
+    كما يحتفظ عامل الخدمة (Service Worker) بنسخة من ملفات الصفحة وآخر إجابات الواجهات البرمجية
+    في ذاكرة المتصفح، حتى تعمل الصفحة دون إنترنت. كل ذلك يبقى على جهازك ولا يصل إلى خادم يملكه
+    الموقع، إذ لا يملك الموقع خادمًا يخزّن بيانات أصلًا. يمكنك محوه بمسح بيانات الموقع من
+    إعدادات متصفحك.
+  </p>
+  <h2>الأذونات</h2>
+  <p>
+    <strong>التنبيهات:</strong> إن فعّلتها، يطلب المتصفح إذنك ثم تُجدول التنبيهات داخل جهازك
+    فقط. لا يوجد خادم يرسل إشعارات، ولا نعرف أنك فعّلتها.
+    <br>
+    <strong>البوصلة:</strong> زر «استخدم بوصلة هاتفي» يقرأ اتجاه الجهاز لتدوير مؤشر القبلة.
+    القراءة تبقى في الصفحة ولا تُرسل ولا تُحفظ.
   </p>
 
   <h2>الخدمات الخارجية التي يتصل بها متصفحك</h2>
@@ -121,10 +138,28 @@
 
     <h2>What is kept on your device</h2>
     <p>
-      One <code>localStorage</code> key, <code>hilal.prefs.v1</code>, holding the city you picked
-      with its coordinates, your calculation method and your interface language. It stays on your
-      device. The site has no server-side storage to send it to. Clearing site data in your browser
+      Two <code>localStorage</code> keys:
+    </p>
+    <ul>
+      <li><code>hilal.prefs.v1</code> — the city you picked with its coordinates, your calculation
+        method, your interface language and your reminder setting.</li>
+      <li><code>hilal.lastday.v1</code> — today's times as they last arrived, so the page can still
+        show them if you open it with no connection.</li>
+    </ul>
+    <p>
+      A service worker also keeps a copy of the page's own files and of the most recent API answers
+      in your browser's cache, which is what makes the page work offline. All of it stays on your
+      device; the site has no server-side storage to send it to. Clearing site data in your browser
       removes it.
+    </p>
+    <h2>Permissions</h2>
+    <p>
+      <strong>Notifications:</strong> if you turn reminders on, your browser asks your permission and
+      the reminders are then scheduled on your device alone. There is no server pushing anything, and
+      we do not know that you enabled them.
+      <br>
+      <strong>Compass:</strong> the "use my compass" button reads your device's orientation to rotate
+      the qibla needle. The reading stays in the page; it is neither sent nor stored.
     </p>
 
     <h2>Third parties your browser contacts</h2>

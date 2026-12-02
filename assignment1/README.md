@@ -20,7 +20,11 @@ Pick a city and the page shows you, for that city's own clock:
 - the weather in the hour Maghrib falls in, so you know what iftar looks like outside
 - a verse of the day in Arabic with an English translation, and the recitation
 - the qibla bearing from true north
-- the whole month as a table, and a `.ics` file you can add to your phone's calendar
+- the whole month as a table — this month or all of Ramadan — and a `.ics` file you
+  can add to your phone's calendar
+- reminders a set number of minutes before iftar and before suhoor ends
+- a live qibla compass on phones that have a magnetometer
+- it installs as an app and keeps working with no connection
 
 Arabic and English, and the layout mirrors for Arabic rather than just swapping the words.
 
@@ -53,6 +57,24 @@ timings/{date} + timezonestring=Asia/Hebron        16:35   <- right
 
 **Nominatim allows one request per second** to anonymous clients, so `api.js` queues
 its calls instead of hoping. The inspector shows the queue wait when it happens.
+
+## Offline, reminders and the compass
+
+`sw.js` caches the page's own files outright and serves the API answers
+stale-while-revalidate, so a second visit works with the network off. Serving a stale
+*day* would be worse than serving nothing, but the prayer URLs carry the date in the
+path, so yesterday's answer lives under a different cache key and can never be mistaken
+for today's. There is also a `hilal.lastday.v1` snapshot in `localStorage`, because the
+worker has no answer cached until it has seen one and the first offline visit may come
+before that.
+
+Reminders are scheduled, not pushed — there is no server and no push subscription, so
+they fire while the page is still alive in the browser. The UI says exactly that rather
+than implying an alarm clock.
+
+The compass uses `deviceorientationabsolute` where it exists and
+`webkitCompassHeading` on iOS, which also needs `DeviceOrientationEvent.requestPermission()`
+from inside a tap. With no magnetometer the card just shows the bearing as a number.
 
 ## Running it
 
@@ -103,7 +125,11 @@ js/ics.js        builds the calendar file in the browser
 js/dial.js       the day dial in the header and hero
 js/i18n.js       both languages
 js/motion.js     pointer and reveal behaviour, all of it optional
+js/notify.js     iftar and suhoor reminders
+js/compass.js    live qibla heading
 js/app.js        wiring
+sw.js            offline cache and the reminder timers
+bump.mjs         rolls every ?v= marker (see the caching note below)
 test/core.test.mjs
 ```
 

@@ -224,6 +224,22 @@ export async function monthCalendar(lat, lon, { year, month, method = 4, tz }) {
   return { entry, data: unwrap(entry) };
 }
 
+/** A Hijri month, which is how you ask for Ramadan rather than a Gregorian span. */
+export async function hijriMonth(lat, lon, { month, year, method = 4, tz }) {
+  const params = {
+    latitude: lat.toFixed(4), longitude: lon.toFixed(4),
+    month: String(month), year: String(year), method: String(method),
+  };
+  if (tz) params.timezonestring = tz;
+  const entry = await call({
+    provider: 'aladhan',
+    path: '/v1/hijriCalendar',
+    label: 'Hijri month · ' + month + '/' + year,
+    params,
+  });
+  return { entry, data: unwrap(entry) };
+}
+
 export async function qibla(lat, lon) {
   const entry = await call({
     provider: 'aladhan',

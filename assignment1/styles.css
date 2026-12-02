@@ -808,3 +808,30 @@ main { position: relative; z-index: 2; }
   .rise { opacity: 1; transform: none; filter: none; }
   .scrollbar { display: none; }
 }
+
+/* --------------------------------------------------- reminders and share */
+
+.tools { display: grid; gap: 0.6rem; margin-block-start: auto; padding-block-start: 0.9rem; border-top: 1px solid var(--line); }
+.tools__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.tools__lead { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--cream-45); }
+.tools__lead select { min-height: 38px; padding: 0.3rem 0.7rem; width: auto; }
+.tools__note { margin: 0; font-size: 0.72rem; line-height: 1.6; color: var(--cream-45); }
+.tools__msg { font-size: 0.76rem; color: var(--brass-lift); }
+.ghost[aria-pressed='true'] { border-color: var(--brass); color: var(--brass-lift); }
+
+.offline {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 0.7rem var(--gutter);
+  background: rgba(200, 162, 76, 0.12);
+  border-bottom: 1px solid rgba(200, 162, 76, 0.3);
+  color: var(--brass-lift);
+  font-size: 0.8rem;
+}
+
+/* A live compass needs no transition: the sensor already moves continuously. */
+.compass.is-live .compass__needle { transition: none; }
+.compass.is-live { box-shadow: inset 0 0 0 1px rgba(200, 162, 76, 0.35); }
+
+.qibla__read .ghost { justify-self: start; margin-block-start: 0.3rem; }

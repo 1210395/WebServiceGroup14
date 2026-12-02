@@ -113,4 +113,16 @@ assert.equal(localDateTime('bad', '05:16'), null);
   assert.throws(() => buildIcs({ days: [], cityName: 'x' }), /no events/);
 }
 
-console.log('core: 11 groups passed');
+
+// 12. The qibla needle counter-rotates against the phone's heading.
+{
+  const { needleAngle } = await import('../js/compass.js');
+  const close = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-6, why + ` (got ${a})`);
+  assert.equal(needleAngle(157.4, null), 157.4, 'no compass: show the raw bearing');
+  close(needleAngle(157.4, 0), 157.4, 'facing north: needle sits on the bearing');
+  assert.equal(Math.round(needleAngle(157.4, 157.4)), 0, 'facing the qibla: needle points straight up');
+  assert.equal(Math.round(needleAngle(10, 350)), 20, 'wraps past north without going negative');
+  assert.ok(needleAngle(10, 350) >= 0 && needleAngle(10, 350) < 360, 'always inside one turn');
+}
+
+console.log('core: 12 groups passed');

@@ -95,6 +95,28 @@ export const STR = {
     backHome: 'Back to the planner',
     failTitle: 'That request did not come back',
     failRetry: 'Try again',
+
+    remindTitle: 'Reminders',
+    remindEnable: 'Remind me before iftar and suhoor',
+    remindOn: 'Reminders on',
+    remindLead: 'Warn me',
+    remindMinutes: 'min before',
+    remindNote: 'Fires while this page is still open in your browser — there is no server to push from.',
+    remindBlocked: 'Notifications are blocked for this site in your browser settings.',
+
+    compassUse: 'Use my compass',
+    compassLive: 'Live — hold the phone flat, top edge forward',
+    compassNone: 'This device has no compass, so the bearing is shown as a number.',
+    compassDenied: 'Compass permission was declined.',
+
+    monthThis: 'This month',
+    monthRamadan: 'Ramadan',
+
+    share: 'Share today',
+    shareCopied: 'Copied to clipboard',
+
+    offlineNote: 'Offline — showing the last times saved on this device.',
+    install: 'Install app',
   },
 
   ar: {
@@ -188,6 +210,28 @@ export const STR = {
     backHome: 'عودة إلى الصفحة الرئيسية',
     failTitle: 'لم تعد هذه الطلبية بنتيجة',
     failRetry: 'أعد المحاولة',
+
+    remindTitle: 'التنبيهات',
+    remindEnable: 'نبّهني قبل الإفطار والسحور',
+    remindOn: 'التنبيهات مفعّلة',
+    remindLead: 'نبّهني قبل',
+    remindMinutes: 'دقيقة',
+    remindNote: 'يعمل ما دامت الصفحة مفتوحة في متصفحك — لا يوجد خادم يرسل التنبيهات.',
+    remindBlocked: 'التنبيهات محظورة لهذا الموقع في إعدادات متصفحك.',
+
+    compassUse: 'استخدم بوصلة هاتفي',
+    compassLive: 'مباشر — أمسك الهاتف أفقيًا وحافته العليا للأمام',
+    compassNone: 'لا توجد بوصلة في هذا الجهاز، لذا تظهر الزاوية رقمًا.',
+    compassDenied: 'لم يُسمح باستخدام البوصلة.',
+
+    monthThis: 'هذا الشهر',
+    monthRamadan: 'رمضان',
+
+    share: 'شارك مواقيت اليوم',
+    shareCopied: 'نُسخ إلى الحافظة',
+
+    offlineNote: 'بلا اتصال — نعرض آخر مواقيت محفوظة على جهازك.',
+    install: 'ثبّت التطبيق',
   },
 };
 

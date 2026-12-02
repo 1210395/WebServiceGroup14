@@ -4,7 +4,7 @@
 //   node bump.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const FILES = ['index.html', 'privacy.html', 'js/app.js'];
+const FILES = ['index.html', 'privacy.html', 'js/app.js', 'sw.js'];
 const VERSION = /\?v=(\d+)/g;
 
 let next = 0;
@@ -20,7 +20,10 @@ if (!next) {
 
 for (const file of FILES) {
   const before = readFileSync(file, 'utf8');
-  const after = before.replace(VERSION, '?v=' + next);
+  // sw.js also names its caches after the version, so old caches get dropped.
+  const after = before
+    .replace(VERSION, '?v=' + next)
+    .replace(/const VERSION = 'v\d+'/, "const VERSION = 'v" + next + "'");
   if (after !== before) {
     writeFileSync(file, after);
     console.log(file, '->', (before.match(VERSION) || []).length, 'markers at v=' + next);

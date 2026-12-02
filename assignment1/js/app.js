@@ -1,14 +1,17 @@
-import * as api from './api.js?v=2';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=2';
+import * as api from './api.js?v=4';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=4';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=2';
-import { buildIcs } from './ics.js?v=2';
-import { dialSvg } from './dial.js?v=2';
+} from './clock.js?v=4';
+import { buildIcs } from './ics.js?v=4';
+import { dialSvg } from './dial.js?v=4';
+import * as notify from './notify.js?v=4';
+import * as compass from './compass.js?v=4';
 
 const STORE_KEY = 'hilal.prefs.v1';
+const SNAPSHOT_KEY = 'hilal.lastday.v1';
 const ICS_KEYS = ['imsak', 'fajr', 'maghrib'];
 
 const state = {
@@ -27,7 +30,14 @@ const state = {
   geoFormat: 'jsonv2',
   weatherVerb: 'GET',
   selectedCall: null,
+  remindLead: 15,
+  remindOn: false,
+  monthView: 'greg',
+  heading: null,
+  compassLive: false,
 };
+
+let installPrompt = null;
 
 const el = (id) => document.getElementById(id);
 const html = (strings, ...values) => strings.raw.reduce((out, s, i) => out + s + (values[i] ?? ''), '');
@@ -42,6 +52,8 @@ function loadPrefs() {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     if (saved.city?.lat && saved.city?.lon) state.city = saved.city;
     if (saved.method) state.method = Number(saved.method);
+    if (saved.remindLead) state.remindLead = Number(saved.remindLead);
+    if (saved.remindOn) state.remindOn = true;
     return saved.lang;
   } catch {
     return null;
@@ -52,9 +64,40 @@ function savePrefs() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       city: state.city, method: state.method, lang: lang(),
+      remindLead: state.remindLead, remindOn: state.remindOn,
     }));
   } catch {
     // Private browsing refuses writes. The app still works for this visit.
+  }
+}
+
+function saveSnapshot() {
+  if (!state.timings) return;
+  try {
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
+      date: toApiDate(new Date()),
+      lat: state.city.lat,
+      lon: state.city.lon,
+      method: state.method,
+      tz: state.tz,
+      utcOffset: state.utcOffset,
+      timings: state.timings,
+    }));
+  } catch {
+    // Out of quota or private mode; the snapshot is a nicety.
+  }
+}
+
+/** Only usable for the same day, place and method it was taken for. */
+function readSnapshot() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || 'null');
+    if (!saved || saved.date !== toApiDate(new Date())) return null;
+    if (saved.method !== state.method) return null;
+    if (Math.abs(saved.lat - state.city.lat) > 0.01 || Math.abs(saved.lon - state.city.lon) > 0.01) return null;
+    return saved;
+  } catch {
+    return null;
   }
 }
 
@@ -229,6 +272,102 @@ const WEATHER_WORDS = {
   99: { en: 'Thunderstorm with hail', ar: 'عاصفة رعدية مع برد' },
 };
 
+function renderTimesTools() {
+  const box = el('timesTools');
+  if (!box) return;
+  const blocked = notify.permission() === 'denied';
+  const canNotify = notify.supported() && !blocked;
+
+  box.innerHTML = html`
+    ${canNotify ? html`
+      <div class="tools__row">
+        <button class="ghost" id="remindBtn" type="button" aria-pressed="${state.remindOn}">
+          ${esc(state.remindOn ? t('remindOn') : t('remindEnable'))}
+        </button>
+        ${state.remindOn ? html`
+          <label class="tools__lead">
+            <span>${esc(t('remindLead'))}</span>
+            <select id="remindLead">
+              ${notify.LEAD_CHOICES.map((n) => html`
+                <option value="${n}" ${n === state.remindLead ? 'selected' : ''}>${n}</option>`).join('')}
+            </select>
+            <span>${esc(t('remindMinutes'))}</span>
+          </label>` : ''}
+      </div>
+      ${state.remindOn ? html`<p class="tools__note">${esc(t('remindNote'))}</p>` : ''}
+    ` : ''}
+    ${blocked ? html`<p class="tools__note">${esc(t('remindBlocked'))}</p>` : ''}
+    <div class="tools__row">
+      <button class="ghost" id="shareBtn" type="button">${esc(t('share'))}</button>
+      <span class="tools__msg" id="shareMsg" role="status"></span>
+    </div>`;
+
+  el('remindBtn')?.addEventListener('click', toggleReminders);
+  el('remindLead')?.addEventListener('change', (e) => {
+    state.remindLead = Number(e.target.value);
+    savePrefs();
+    applyReminders();
+  });
+  el('shareBtn')?.addEventListener('click', shareToday);
+}
+
+async function toggleReminders() {
+  if (state.remindOn) {
+    state.remindOn = false;
+    savePrefs();
+    renderTimesTools();
+    return;
+  }
+  const result = await notify.ask();
+  if (result !== 'granted') {
+    renderTimesTools();
+    return;
+  }
+  state.remindOn = true;
+  savePrefs();
+  renderTimesTools();
+  applyReminders();
+}
+
+function applyReminders() {
+  if (!state.remindOn || !state.timings) return;
+  notify.schedule({
+    events: buildEvents(state.timings.timings),
+    secondsOfDay: citySecondsOfDay(state.utcOffset),
+    leadMinutes: state.remindLead,
+    cityName: cityLabel(),
+    lang: lang(),
+    label: t,
+  });
+}
+
+function todaySummary() {
+  const times = state.timings?.timings;
+  if (!times) return '';
+  const line = (key, value) => t(key) + ' ' + fmtClock(value, lang());
+  return [
+    cityLabel(),
+    [line('imsak', times.Imsak), line('fajr', times.Fajr), line('maghrib', times.Maghrib)].join(' · '),
+    'ramadan.novus.ps',
+  ].join('\n');
+}
+
+async function shareToday() {
+  const text = todaySummary();
+  if (!text) return;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Hilal', text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    el('shareMsg').textContent = t('shareCopied');
+    setTimeout(() => { el('shareMsg').textContent = ''; }, 2500);
+  } catch {
+    // The user dismissed the sheet, which is not an error worth shouting about.
+  }
+}
+
 function renderWeather() {
   const box = el('weather');
   if (!state.weather || !state.timings) {
@@ -258,15 +397,51 @@ function renderWeather() {
 function renderQibla() {
   const box = el('qibla');
   if (state.qiblaDeg === null) { box.innerHTML = '<span class="skeleton" style="width:40%"></span>'; return; }
+
+  const angle = compass.needleAngle(state.qiblaDeg, state.compassLive ? state.heading : null);
   box.innerHTML = html`
-    <div class="compass" style="--deg:${state.qiblaDeg.toFixed(1)}deg" role="img"
+    <div class="compass ${state.compassLive ? 'is-live' : ''}" style="--deg:${angle.toFixed(1)}deg" role="img"
          aria-label="${esc(Math.round(state.qiblaDeg) + '° ' + t('qiblaDeg'))}">
       <span class="compass__needle"></span><span class="compass__hub"></span>
     </div>
     <div class="qibla__read">
       <p class="qibla__deg">${state.qiblaDeg.toFixed(1)}°</p>
       <p class="muted">${esc(t('qiblaDeg'))}</p>
+      ${compass.supported() && !state.compassLive
+        ? html`<button class="ghost" id="compassBtn" type="button">${esc(t('compassUse'))}</button>`
+        : ''}
+      ${state.compassLive ? html`<p class="muted">${esc(t('compassLive'))}</p>` : ''}
+      ${!compass.supported() ? html`<p class="muted">${esc(t('compassNone'))}</p>` : ''}
     </div>`;
+
+  el('compassBtn')?.addEventListener('click', startCompass);
+}
+
+let compassStop = null;
+
+async function startCompass() {
+  const result = await compass.ask();
+  if (result !== 'granted') {
+    el('qibla').insertAdjacentHTML('beforeend', html`<p class="muted">${esc(t('compassDenied'))}</p>`);
+    return;
+  }
+  state.compassLive = true;
+  renderQibla();
+  // Repaint on a frame rather than per event: the sensor fires far faster than
+  // the screen refreshes.
+  let pending = false;
+  compassStop = compass.watch((heading) => {
+    state.heading = heading;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const node = document.querySelector('.compass');
+      if (!node) return;
+      node.style.setProperty('--deg',
+        compass.needleAngle(state.qiblaDeg, state.compassLive ? state.heading : null).toFixed(1) + 'deg');
+    });
+  });
 }
 
 function renderAyah() {
@@ -312,9 +487,18 @@ async function toggleRecitation() {
 
 function renderMonth() {
   const box = el('month');
-  if (!state.month) { box.innerHTML = '<span class="skeleton" style="width:70%"></span>'; return; }
+  const tabs = html`
+    <div class="switcher" role="group">
+      <button type="button" data-view="greg" aria-pressed="${state.monthView === 'greg'}">${esc(t('monthThis'))}</button>
+      <button type="button" data-view="ramadan" aria-pressed="${state.monthView === 'ramadan'}">${esc(t('monthRamadan'))}</button>
+    </div>`;
+  if (!state.month) {
+    box.innerHTML = tabs + '<span class="skeleton" style="width:70%"></span>';
+    wireMonthTabs();
+    return;
+  }
   const todayDate = toApiDate(new Date());
-  box.innerHTML = html`
+  box.innerHTML = tabs + html`
     <div class="month__scroll">
       <table>
         <thead><tr>
@@ -338,6 +522,19 @@ function renderMonth() {
       </span>
     </button>`;
   el('icsBtn').addEventListener('click', downloadIcs);
+  wireMonthTabs();
+}
+
+function wireMonthTabs() {
+  el('month').querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.monthView === btn.dataset.view) return;
+      state.monthView = btn.dataset.view;
+      state.month = null;
+      renderMonth();
+      loadMonth(state.city.lat, state.city.lon);
+    });
+  });
 }
 
 function downloadIcs() {
@@ -422,17 +619,29 @@ async function refresh() {
     state.timings = data;
     state.hijri = data.date?.hijri || null;
   } catch (err) {
-    showFatal(err);
-    setBusy(false);
-    return;
+    const saved = readSnapshot();
+    if (!saved) {
+      showFatal(err);
+      setBusy(false);
+      return;
+    }
+    // Fall back to the last good answer for today rather than showing nothing.
+    state.timings = saved.timings;
+    state.hijri = saved.timings.date?.hijri || null;
+    state.tz = state.tz || saved.tz;
+    state.utcOffset = saved.utcOffset;
+    el('offline').hidden = false;
   }
 
   renderHeader();
   renderRamadanBadge();
   renderTimes();
+  renderTimesTools();
   renderWeather();
   startCountdown();
+  applyReminders();
   savePrefs();
+  saveSnapshot();
   setBusy(false);
 
   // Secondary panels fill in as they arrive; none of them block the times.
@@ -467,9 +676,16 @@ async function loadQibla(lat, lon) {
 async function loadMonth(lat, lon) {
   try {
     const now = new Date();
-    const { data } = await api.monthCalendar(lat, lon, {
-      year: now.getFullYear(), month: now.getMonth() + 1, method: state.method, tz: state.tz,
-    });
+    const { data } = state.monthView === 'ramadan'
+      ? await api.hijriMonth(lat, lon, {
+          month: 9,
+          year: ramadanYear(),
+          method: state.method,
+          tz: state.tz,
+        })
+      : await api.monthCalendar(lat, lon, {
+          year: now.getFullYear(), month: now.getMonth() + 1, method: state.method, tz: state.tz,
+        });
     state.month = data;
     renderMonth();
   } catch {
@@ -491,6 +707,12 @@ async function loadRamadanStart() {
   } catch {
     // The badge stays on the plain month name.
   }
+}
+
+/** This Hijri year while Ramadan is still ahead of us, next year's once it has passed. */
+function ramadanYear() {
+  const year = Number(state.hijri?.year) || 1448;
+  return Number(state.hijri?.month?.number) > 9 ? year + 1 : year;
 }
 
 function showFatal(err) {
@@ -675,6 +897,7 @@ function switchLang() {
   renderHeader();
   renderRamadanBadge();
   renderTimes();
+  renderTimesTools();
   renderWeather();
   renderQibla();
   if (state.ayah) renderAyah();
@@ -708,6 +931,32 @@ function boot() {
     refresh();
   });
   el('inspOpen').addEventListener('click', openInspector);
+
+  const showOffline = () => { el('offline').hidden = navigator.onLine; };
+  addEventListener('online', () => { showOffline(); refresh(); });
+  addEventListener('offline', showOffline);
+  showOffline();
+
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    el('installBtn').hidden = false;
+  });
+  el('installBtn').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    el('installBtn').hidden = true;
+  });
+
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        // Offline support is a bonus; the page works without it.
+      });
+    });
+  }
   el('inspClose').addEventListener('click', () => { el('inspector').hidden = true; });
   api.onLog((entries) => {
     if (!el('inspector').hidden) renderCallList(entries);
