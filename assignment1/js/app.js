@@ -1,14 +1,14 @@
-import * as api from './api.js?v=4';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=4';
+import * as api from './api.js?v=5';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=5';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=4';
-import { buildIcs } from './ics.js?v=4';
-import { dialSvg } from './dial.js?v=4';
-import * as notify from './notify.js?v=4';
-import * as compass from './compass.js?v=4';
+} from './clock.js?v=5';
+import { buildIcs } from './ics.js?v=5';
+import { dialSvg } from './dial.js?v=5';
+import * as notify from './notify.js?v=5';
+import * as compass from './compass.js?v=5';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -952,7 +952,9 @@ function boot() {
 
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {
+      // updateViaCache:none keeps the worker script out of the HTTP cache; the zone
+      // forces a 4 hour TTL on scripts, which would otherwise stall worker updates.
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {
         // Offline support is a bonus; the page works without it.
       });
     });
