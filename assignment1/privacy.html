@@ -90,6 +90,11 @@
     الموقع مستضاف خلف Cloudflare، التي تعالج بيانات الاتصال التقنية (مثل عنوان IP) لتوصيل
     الصفحة وحمايتها. خادم الأصل لا يحتفظ بسجل زيارات لهذا الموقع.
   </p>
+  <p>
+    تحاول Cloudflare أيضًا إدراج سكربت التحليلات الخاص بها في صفحات هذا النطاق. سياسة أمان
+    المحتوى (CSP) في هذا الموقع تمنع تحميله، فلا يعمل ولا يرسل عنك شيئًا؛ وستجد في سجل
+    المتصفح رسالة حظر تخصّه، وهذا مقصود.
+  </p>
 
   <h2>حقوقك والتواصل</h2>
   <p>
@@ -155,6 +160,11 @@
       The site sits behind Cloudflare, which processes technical connection data such as your IP
       address in order to deliver and protect the page. The origin server keeps no access log for
       this site.
+    </p>
+    <p>
+      Cloudflare also tries to inject its own Web Analytics script into pages on this domain. This
+      site's Content-Security-Policy blocks it from loading, so it never runs and sends nothing
+      about you. You will see a CSP violation for it in the browser console; that is deliberate.
     </p>
 
     <h2>Your rights and contact</h2>
