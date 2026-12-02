@@ -119,12 +119,13 @@ a:hover { color: var(--cream); }
   text-decoration: none;
 }
 .brand__mark {
-  width: 34px; height: 34px;
+  width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
   -webkit-mask: url("assets/mark.svg") center / contain no-repeat;
   mask: url("assets/mark.svg") center / contain no-repeat;
 }
+[dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
 .brand__text strong {
   font-family: var(--display);
@@ -224,7 +225,10 @@ main { position: relative; z-index: 2; }
 [dir='rtl'] .hero__name {
   font-family: var(--display-ar);
   letter-spacing: 0;
-  line-height: 1.3;
+  /* The hamza under a word like الإمساك descends past a tighter line box and
+     gets clipped into looking like a stray mark on the next line. */
+  line-height: 1.45;
+  padding-block-end: 0.06em;
 }
 /* Amiri's descenders reach further than Fraunces', so the countdown needs room. */
 [dir='rtl'] .hero__count { margin-block-start: 1.1rem; }
@@ -705,8 +709,7 @@ main { position: relative; z-index: 2; }
   50% { opacity: 0.45; }
 }
 
-.brand__mark { background: none !important; -webkit-mask: none !important; mask: none !important; color: var(--brass); }
-.brand__mark svg { width: 34px; height: 34px; display: block; overflow: visible; }
+.brand__mark { background: var(--brass); }
 
 /* --------------------------------------------------------- hero reveal */
 

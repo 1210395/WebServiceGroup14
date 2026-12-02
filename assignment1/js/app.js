@@ -152,7 +152,6 @@ function renderDials(events, secondsOfDay) {
   const signature = events.map((e) => e.key + e.minutes).join('|');
   if (signature !== dialSignature) {
     dialSignature = signature;
-    el('brandDial').innerHTML = dialSvg({ events, secondsOfDay, size: 40, compact: true });
     el('heroDial').innerHTML = dialSvg({ events, secondsOfDay, size: 220 });
   }
   moveDialHands(secondsOfDay);
@@ -161,7 +160,7 @@ function renderDials(events, secondsOfDay) {
 function moveDialHands(secondsOfDay) {
   const minutes = secondsOfDay / 60;
   const angle = (minutes / 1440) * Math.PI * 2 - Math.PI / 2;
-  for (const host of [el('brandDial'), el('heroDial')]) {
+  for (const host of [el('heroDial')]) {
     const svg = host.querySelector('svg');
     if (!svg) continue;
     const size = Number(svg.getAttribute('viewBox').split(' ')[2]);
