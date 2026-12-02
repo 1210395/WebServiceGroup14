@@ -1,14 +1,14 @@
-import * as api from './api.js?v=5';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=5';
+import * as api from './api.js?v=6';
+import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=6';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=5';
-import { buildIcs } from './ics.js?v=5';
-import { dialSvg } from './dial.js?v=5';
-import * as notify from './notify.js?v=5';
-import * as compass from './compass.js?v=5';
+} from './clock.js?v=6';
+import { buildIcs } from './ics.js?v=6';
+import { dialSvg } from './dial.js?v=6';
+import * as notify from './notify.js?v=6';
+import * as compass from './compass.js?v=6';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -507,7 +507,7 @@ function renderMonth() {
         <tbody>
           ${state.month.map((d) => html`
             <tr data-today="${d.date.gregorian.date === todayDate ? '1' : '0'}">
-              <td>${esc(d.date.gregorian.date.slice(0, 2))}</td>
+              <td>${esc(dayLabel(d))}</td>
               <td>${esc(fmtClock(d.timings.Imsak, lang()))}</td>
               <td>${esc(fmtClock(d.timings.Fajr, lang()))}</td>
               <td>${esc(fmtClock(d.timings.Maghrib, lang()))}</td>
@@ -523,6 +523,14 @@ function renderMonth() {
     </button>`;
   el('icsBtn').addEventListener('click', downloadIcs);
   wireMonthTabs();
+}
+
+/** In the Ramadan view the Hijri day is the one people are counting. */
+function dayLabel(entry) {
+  if (state.monthView !== 'ramadan') return entry.date.gregorian.date.slice(0, 2);
+  const hijriDay = entry.date.hijri?.day;
+  const gregorian = entry.date.gregorian.date.slice(0, 5).replace('-', '/');
+  return hijriDay ? hijriDay + ' · ' + gregorian : gregorian;
 }
 
 function wireMonthTabs() {
