@@ -34,8 +34,8 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=12">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="assets/fonts.css?v=14">
+<link rel="stylesheet" href="styles.css?v=14">
 
 <script type="application/ld+json">
 {
@@ -115,6 +115,11 @@
 <main>
 
   <section class="hero">
+   <div class="hero__bg" aria-hidden="true">
+     <img src="assets/img/street-1600.webp"
+          srcset="assets/img/street-900.webp 900w, assets/img/street-1600.webp 1600w"
+          sizes="100vw" width="1600" height="899" fetchpriority="high" decoding="async" alt="">
+   </div>
    <div class="hero__grid">
     <div class="hero__words">
     <p class="eyebrow" id="ramadanBadge"><span class="eyebrow__dot" aria-hidden="true"></span><span id="ramadanText">—</span></p>
@@ -147,6 +152,10 @@
     </form>
     <p class="search__msg" id="searchMsg" role="status"></p>
     <ul class="results" id="results"></ul>
+    <nav class="cities" aria-label="Cities">
+      <p class="cities__label" data-i18n="citiesTitle">Jump to a city</p>
+      <div class="cities__row" id="cities"></div>
+    </nav>
     </div>
 
     <figure class="hero__dial">
@@ -156,7 +165,11 @@
    </div>
   </section>
 
-  <section class="band band--day">
+  <section class="stats" aria-label="At a glance">
+    <div class="stats__grid" id="stats"></div>
+  </section>
+
+  <section class="band band--day band--tint">
     <div class="band__head">
       <h2 data-i18n="bandDay">The shape of the day</h2>
       <p data-i18n="bandDaySub">Midnight to midnight.</p>
@@ -234,7 +247,26 @@
     </figure>
   </section>
 
-  <section class="band band--week">
+  <section class="cta">
+    <div class="cta__inner">
+      <div class="cta__text">
+        <p class="eyebrow eyebrow--dark"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="ctaKicker">The whole month</span></p>
+        <h2 data-i18n="ctaTitle">Subscribe to the timetable</h2>
+        <p data-i18n="ctaBody"></p>
+      </div>
+      <div class="cta__actions">
+        <button class="btn btn--dark" id="ctaIcs" type="button">
+          <span data-i18n="ctaButton">Download the month</span>
+          <span class="btn__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>
+          </span>
+        </button>
+        <p class="cta__second" data-i18n="ctaSecond">or install the page as an app</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--week band--tint">
     <div class="band__head">
       <h2 data-i18n="bandWeek">The next seven days</h2>
       <p data-i18n="bandWeekSub">How the fast shifts across the week.</p>
@@ -250,7 +282,7 @@
     <div class="method" id="methodPanel"></div>
   </section>
 
-  <section class="band band--faq">
+  <section class="band band--faq band--tint">
     <div class="band__head">
       <h2 data-i18n="bandFaq">Questions people actually ask</h2>
     </div>
@@ -295,14 +327,6 @@
   </div>
 </section>
 
-<figure class="strip">
-  <img src="assets/img/street-1600.webp"
-       srcset="assets/img/street-900.webp 900w, assets/img/street-1600.webp 1600w"
-       sizes="100vw" width="1600" height="899" loading="lazy" decoding="async"
-       alt="" data-i18n-alt="streetAlt">
-  <figcaption data-i18n="streetCaption"></figcaption>
-</figure>
-
 <footer class="foot">
   <div class="foot__sources">
     <h2 data-i18n="sourcesTitle">Where the data comes from</h2>
@@ -330,7 +354,7 @@
   </div>
 </footer>
 
-<script type="module" src="js/app.js?v=12"></script>
-<script type="module" src="js/motion.js?v=12"></script>
+<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/motion.js?v=14"></script>
 </body>
 </html>

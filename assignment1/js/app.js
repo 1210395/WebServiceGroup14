@@ -1,14 +1,14 @@
-import * as api from './api.js?v=12';
-import { STR, METHODS, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=12';
+import * as api from './api.js?v=14';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=14';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=12';
-import { buildIcs } from './ics.js?v=12';
-import { dialSvg } from './dial.js?v=12';
-import * as notify from './notify.js?v=12';
-import * as compass from './compass.js?v=12';
+} from './clock.js?v=14';
+import { buildIcs } from './ics.js?v=14';
+import { dialSvg } from './dial.js?v=14';
+import * as notify from './notify.js?v=14';
+import * as compass from './compass.js?v=14';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -243,6 +243,88 @@ function assignLanes(events, minGapMinutes = 110, lanes = 3) {
     }
     lastInLane[lanes - 1] = e.minutes;
     return lanes - 1;
+  });
+}
+
+function renderStats() {
+  const box = el('stats');
+  if (!box) return;
+  if (!state.timings) {
+    box.innerHTML = '<div class="stat"><span class="skeleton" style="width:70%"></span></div>'.repeat(4);
+    return;
+  }
+
+  const events = buildEvents(state.timings.timings);
+  const seconds = citySecondsOfDay(state.utcOffset);
+  const next = nextEvent(events, seconds);
+  const imsak = events.find((e) => e.key === 'imsak');
+  const maghrib = events.find((e) => e.key === 'maghrib');
+
+  const toIftar = maghrib ? Math.round(maghrib.minutes * 60 - seconds) : null;
+  const iftarText = toIftar === null ? '—'
+    : toIftar > 0 ? hoursMinutes(toIftar / 60) : t('statPassed');
+
+  // How far through today's fast we are, as a share of its length.
+  let progress = 0;
+  if (imsak && maghrib) {
+    const span = (maghrib.minutes - imsak.minutes) * 60;
+    progress = Math.max(0, Math.min(1, (seconds - imsak.minutes * 60) / span));
+  }
+
+  const ramadanDays = state.ramadanStartISO
+    ? daysBetweenISO(toISODate(new Date()), state.ramadanStartISO)
+    : null;
+  const info = ramadanInfo(state.hijri);
+
+  const tile = (label, value, note, extra = '') => html`
+    <div class="stat">
+      <p class="stat__label">${esc(label)}</p>
+      <p class="stat__value">${value}</p>
+      ${note ? html`<p class="stat__note">${esc(note)}</p>` : ''}
+      ${extra}
+    </div>`;
+
+  box.innerHTML = [
+    tile(t('statNext'), esc(next ? t(next.key) : '—'),
+      next ? fmtClock(next.hhmm, lang()) : ''),
+    tile(t('statIftar'), esc(iftarText),
+      maghrib ? fmtClock(maghrib.hhmm, lang()) : '',
+      html`<span class="stat__bar" style="--p:${(progress * 100).toFixed(1)}%"></span>`),
+    tile(t('statFast'), imsak && maghrib ? esc(fastLength(imsak, maghrib)) : '—',
+      imsak && maghrib ? fmtClock(imsak.hhmm, lang()) + ' → ' + fmtClock(maghrib.hhmm, lang()) : ''),
+    info.inRamadan
+      ? tile(t('statRamadan'), esc(t('ramadanDay') + ' ' + info.day), t('ramadanNow'))
+      : tile(t('statRamadan'), ramadanDays === null ? '—' : esc(String(ramadanDays)),
+          ramadanDays === null ? '' : t('ramadanCountdownDays')),
+  ].join('');
+}
+
+function hoursMinutes(totalMinutes) {
+  const h = Math.floor(totalMinutes / 60);
+  const m = Math.round(totalMinutes % 60);
+  if (lang() === 'ar') return h ? `${h} س ${m} د` : `${m} د`;
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+// --- one tap to the places people ask for most ---------------------------
+
+function renderCities() {
+  const box = el('cities');
+  if (!box) return;
+  box.innerHTML = CITIES.map((c, i) => {
+    const here = state.city && Math.abs(state.city.lat - c.lat) < 0.02
+      && Math.abs(state.city.lon - c.lon) < 0.02;
+    return html`<button class="chip" type="button" data-i="${i}" aria-pressed="${here}">${esc(c[lang()])}</button>`;
+  }).join('');
+
+  box.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const c = CITIES[Number(btn.dataset.i)];
+      state.city = { name: { en: c.en, ar: c.ar }, label: c.en, lat: c.lat, lon: c.lon };
+      state.month = null;
+      renderCities();
+      refresh();
+    });
   });
 }
 
@@ -753,6 +835,7 @@ function updateCountdown() {
   const { h, m, s } = fmtCountdown(next.inSeconds);
   el('countdown').textContent = [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
   renderDials(events, citySecondsOfDay(state.utcOffset));
+  renderStats();
   const nowMark = document.querySelector('.timeline__now');
   if (nowMark) nowMark.style.setProperty('--at', pct(citySecondsOfDay(state.utcOffset) / 60).toFixed(2) + '%');
   el('dialCaption').textContent = state.tz
@@ -819,6 +902,8 @@ async function refresh() {
   renderTimesTools();
   renderWeather();
   renderTimeline();
+  renderStats();
+  renderCities();
   renderMethod();
   startCountdown();
   applyReminders();
@@ -913,6 +998,7 @@ async function loadRamadanStart() {
     const [d, m, y] = data.gregorian.date.split('-');
     state.ramadanStartISO = `${y}-${m}-${d}`;
     renderRamadanBadge();
+    renderStats();
   } catch {
     // The badge stays on the plain month name.
   }
@@ -1109,6 +1195,8 @@ function switchLang() {
   renderTimesTools();
   renderWeather();
   renderTimeline();
+  renderStats();
+  renderCities();
   renderWeek();
   renderMethod();
   renderQibla();
@@ -1134,6 +1222,8 @@ function boot() {
   fillSources();
   renderTimes();
   renderTimeline();
+  renderStats();
+  renderCities();
   renderWeek();
   renderMethod();
   revealCards();
@@ -1146,6 +1236,10 @@ function boot() {
     refresh();
   });
   el('inspOpen').addEventListener('click', openInspector);
+  el('ctaIcs').addEventListener('click', () => {
+    if (state.month) downloadIcs();
+    else document.querySelector('.card--month').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
   const showOffline = () => { el('offline').hidden = navigator.onLine; };
   addEventListener('online', () => { showOffline(); refresh(); });

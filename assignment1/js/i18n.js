@@ -156,6 +156,19 @@ export const STR = {
     streetCaption: 'Al-Muizz street, Cairo — the crescent above the minarets that gave the lantern its home.',
     credits: 'Photographs',
 
+    statNext: 'Next prayer',
+    statIftar: 'Until iftar',
+    statFast: 'Today\u2019s fast',
+    statRamadan: 'Ramadan 1448',
+    statPassed: 'passed',
+    citiesTitle: 'Jump to a city',
+    ctaKicker: 'The whole month, on your phone',
+    ctaTitle: 'Subscribe to the timetable instead of checking it',
+    ctaBody: 'Every imsak, fajr and maghrib of the month as a calendar file your phone already knows how to read. No account, no app store.',
+    ctaButton: 'Download the month',
+    ctaSecond: 'or install the page as an app',
+    heroScroll: 'Today in full',
+
     bandFaq: 'Questions people actually ask',
     faq1Q: 'Why do these differ from my mosque by a few minutes?',
     faq1A: 'Because a prayer time is a calculation, not a fact. Authorities disagree on the sun’s angle below the horizon at dawn and dusk, and many mosques round to the nearest five minutes or follow local observation. Pick the authority your mosque follows in the header and the gap usually closes.',
@@ -322,6 +335,19 @@ export const STR = {
     streetCaption: 'شارع المعزّ، القاهرة — الهلال فوق المآذن التي منها جاء الفانوس.',
     credits: 'الصور',
 
+    statNext: 'الصلاة القادمة',
+    statIftar: 'حتى الإفطار',
+    statFast: 'صيام اليوم',
+    statRamadan: 'رمضان ١٤٤٨',
+    statPassed: 'مضى',
+    citiesTitle: 'انتقل إلى مدينة',
+    ctaKicker: 'الشهر كامل في هاتفك',
+    ctaTitle: 'اشترك في التقويم بدل أن تفتح الصفحة كل يوم',
+    ctaBody: 'كل إمساك وفجر ومغرب في الشهر، في ملف تقويم يعرف هاتفك كيف يقرأه. بلا حساب وبلا متجر تطبيقات.',
+    ctaButton: 'نزّل مواقيت الشهر',
+    ctaSecond: 'أو ثبّت الصفحة كتطبيق',
+    heroScroll: 'تفاصيل اليوم',
+
     bandFaq: 'أسئلة يسألها الناس فعلًا',
     faq1Q: 'لماذا تختلف هذه المواقيت عن مسجدي بدقائق؟',
     faq1A: 'لأن وقت الصلاة حساب لا حقيقة ثابتة. تختلف الجهات في زاوية الشمس تحت الأفق عند الفجر والعشاء، وكثير من المساجد يقرّب إلى أقرب خمس دقائق أو يعتمد الرؤية المحلية. اختر الجهة التي يتبعها مسجدك من أعلى الصفحة وغالبًا يختفي الفرق.',
@@ -347,6 +373,21 @@ export const METHODS = [
   { id: 8, en: 'Gulf Region', ar: 'منطقة الخليج' },
   { id: 13, en: 'Diyanet, Türkiye', ar: 'رئاسة الشؤون الدينية، تركيا' },
   { id: 23, en: 'Ministry of Awqaf, Jordan', ar: 'وزارة الأوقاف، الأردن' },
+];
+
+/** One tap to the places this audience asks for most. */
+export const CITIES = [
+  { en: 'Ramallah', ar: 'رام الله', lat: 31.9038, lon: 35.2034 },
+  { en: 'Jerusalem', ar: 'القدس', lat: 31.7784, lon: 35.2066 },
+  { en: 'Gaza', ar: 'غزة', lat: 31.5017, lon: 34.4668 },
+  { en: 'Nablus', ar: 'نابلس', lat: 32.2211, lon: 35.2544 },
+  { en: 'Hebron', ar: 'الخليل', lat: 31.5326, lon: 35.0998 },
+  { en: 'Amman', ar: 'عمّان', lat: 31.9454, lon: 35.9284 },
+  { en: 'Makkah', ar: 'مكة المكرمة', lat: 21.3891, lon: 39.8579 },
+  { en: 'Dubai', ar: 'دبي', lat: 25.2048, lon: 55.2708 },
+  { en: 'Cairo', ar: 'القاهرة', lat: 30.0444, lon: 31.2357 },
+  { en: 'Istanbul', ar: 'إسطنبول', lat: 41.0082, lon: 28.9784 },
+  { en: 'London', ar: 'لندن', lat: 51.5074, lon: -0.1278 },
 ];
 
 export const DEFAULT_CITY = {
