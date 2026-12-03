@@ -20,8 +20,8 @@ Pick a city and the page shows you, for that city's own clock:
 - the weather in the hour Maghrib falls in, so you know what iftar looks like outside
 - a verse of the day in Arabic with an English translation, and the recitation
 - the qibla bearing from true north
-- the whole month as a table — this month or all of Ramadan — and a `.ics` file you
-  can add to your phone's calendar
+- the whole month — this one as a table, Ramadan as a weekday-aligned calendar grid
+  marking the last ten nights — and a `.ics` file you can add to your phone's calendar
 - reminders a set number of minutes before iftar and before suhoor ends
 - a live qibla compass on phones that have a magnetometer
 - it installs as an app and keeps working with no connection
