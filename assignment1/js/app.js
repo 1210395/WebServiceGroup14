@@ -1,14 +1,14 @@
-import * as api from './api.js?v=14';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=14';
+import * as api from './api.js?v=18';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=18';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
-  fmtClock, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
-  toApiDate, toISODate, hourIndexAt,
-} from './clock.js?v=14';
-import { buildIcs } from './ics.js?v=14';
-import { dialSvg } from './dial.js?v=14';
-import * as notify from './notify.js?v=14';
-import * as compass from './compass.js?v=14';
+  fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
+  toApiDate, toISODate, hourIndexAt, weekdayIndex,
+} from './clock.js?v=18';
+import { buildIcs } from './ics.js?v=18';
+import { dialSvg } from './dial.js?v=18';
+import * as notify from './notify.js?v=18';
+import * as compass from './compass.js?v=18';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -749,24 +749,8 @@ function renderMonth() {
     wireMonthTabs();
     return;
   }
-  const todayDate = toApiDate(new Date());
-  box.innerHTML = tabs + html`
-    <div class="month__scroll">
-      <table>
-        <thead><tr>
-          <th>${esc(t('calTableDay'))}</th><th>${esc(t('imsak'))}</th><th>${esc(t('fajr'))}</th><th>${esc(t('maghrib'))}</th>
-        </tr></thead>
-        <tbody>
-          ${state.month.map((d) => html`
-            <tr data-today="${d.date.gregorian.date === todayDate ? '1' : '0'}">
-              <td>${esc(dayLabel(d))}</td>
-              <td>${esc(fmtClock(d.timings.Imsak, lang()))}</td>
-              <td>${esc(fmtClock(d.timings.Fajr, lang()))}</td>
-              <td>${esc(fmtClock(d.timings.Maghrib, lang()))}</td>
-            </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
+  const body = state.monthView === 'ramadan' ? monthGrid(state.month) : monthTable(state.month);
+  box.innerHTML = tabs + body + html`
     <button class="btn" id="icsBtn" type="button">
       <span>${esc(t('calDownload'))}</span>
       <span class="btn__icon" aria-hidden="true">
@@ -775,6 +759,77 @@ function renderMonth() {
     </button>`;
   el('icsBtn').addEventListener('click', downloadIcs);
   wireMonthTabs();
+}
+
+function monthTable(days) {
+  const todayDate = toApiDate(new Date());
+  return html`
+    <div class="month__scroll">
+      <table>
+        <thead><tr>
+          <th>${esc(t('calTableDay'))}</th><th>${esc(t('imsak'))}</th><th>${esc(t('fajr'))}</th><th>${esc(t('maghrib'))}</th>
+        </tr></thead>
+        <tbody>
+          ${days.map((d) => html`
+            <tr data-today="${d.date.gregorian.date === todayDate ? '1' : '0'}">
+              <td>${esc(dayLabel(d))}</td>
+              <td>${esc(fmtClock(d.timings.Imsak, lang()))}</td>
+              <td>${esc(fmtClock(d.timings.Fajr, lang()))}</td>
+              <td>${esc(fmtClock(d.timings.Maghrib, lang()))}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/**
+ * Ramadan as the wall calendar people actually read: one cell a day, padded so
+ * the first lands under its real weekday. The month is however many days the
+ * calculation returns — 1448 is 29 — so nothing here counts to thirty.
+ */
+function monthGrid(days) {
+  const todayDate = toApiDate(new Date());
+  const first = days[0];
+  const offset = Math.max(0, weekdayIndex(first?.date.gregorian.weekday.en));
+  const heads = t('weekdaysShort')
+    .map((d) => html`<div class="calgrid__head">${esc(d)}</div>`)
+    .join('');
+  const pad = (n) => Array.from({ length: n }, () => '<div class="calgrid__pad" aria-hidden="true"></div>').join('');
+  const blanks = pad(offset);
+  // Without the trailing slots the final week reads as one empty block rather
+  // than the leftover days of a week.
+  const tail = pad((7 - ((offset + days.length) % 7)) % 7);
+  const cells = days.map((d) => {
+    const hijriDay = Number(d.date.hijri?.day);
+    const marks = [];
+    if (hijriDay === 1) marks.push('is-first');
+    if (hijriDay >= 21) marks.push('is-ten');
+    if (hijriDay === 27) marks.push('is-qadr');
+    if (d.date.gregorian.date === todayDate) marks.push('is-today');
+    const note = hijriDay === 27 ? t('gridQadr') : hijriDay === 1 ? t('gridFirstDay') : '';
+    return html`
+      <div class="calgrid__day ${marks.join(' ')}">
+        <span class="calgrid__n">${esc(d.date.hijri?.day ?? '')}</span>
+        <span class="calgrid__greg">${esc(d.date.gregorian.day)}/${esc(d.date.gregorian.month.number)}</span>
+        <span class="calgrid__t calgrid__t--imsak"><bdi>${esc(fmtClockShort(d.timings.Imsak))}</bdi></span>
+        <span class="calgrid__t calgrid__t--iftar"><bdi>${esc(fmtClockShort(d.timings.Maghrib))}</bdi></span>
+        ${note ? html`<span class="sr">${esc(note)}</span>` : ''}
+      </div>`;
+  }).join('');
+
+  const length = t('gridLength')
+    .replace('{n}', days.length)
+    .replace('{year}', first?.date.hijri?.year ?? '');
+
+  return html`
+    <div class="calgrid" role="group" aria-label="${esc(t('monthRamadan'))}">
+      ${heads}${blanks}${cells}${tail}
+    </div>
+    <ul class="calgrid__key">
+      <li><span class="calgrid__swatch calgrid__swatch--ten"></span>${esc(t('gridLastTen'))}</li>
+      <li><span class="calgrid__swatch calgrid__swatch--qadr"></span>${esc(t('gridQadr'))}</li>
+      <li class="calgrid__key-note">${esc(t('gridLegend'))} · <bdi>${esc(length)}</bdi></li>
+    </ul>`;
 }
 
 /** In the Ramadan view the Hijri day is the one people are counting. */

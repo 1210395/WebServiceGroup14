@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {
   toMinutes, citySecondsOfDay, buildEvents, nextEvent, currentEvent,
-  fmtClock, fmtCountdown, ramadanInfo, daysBetweenISO, hourIndexAt, minutesToHHMM,
+  fmtClock, fmtClockShort, fmtCountdown, ramadanInfo, daysBetweenISO, hourIndexAt,
+  minutesToHHMM, weekdayIndex,
 } from '../js/clock.js';
 import { buildIcs, escapeText, fold, localDateTime } from '../js/ics.js';
 
@@ -125,4 +126,22 @@ assert.equal(localDateTime('bad', '05:16'), null);
   assert.ok(needleAngle(10, 350) >= 0 && needleAngle(10, 350) < 360, 'always inside one turn');
 }
 
-console.log('core: 12 groups passed');
+// 13. The calendar grid: compact clocks, and the column the first day lands in.
+{
+  assert.equal(fmtClockShort('16:35'), '4:35', 'no meridiem in a grid cell');
+  assert.equal(fmtClockShort('04:43'), '4:43');
+  assert.equal(fmtClockShort('00:08'), '12:08', 'after midnight is twelve, not zero');
+  assert.equal(fmtClockShort('12:00'), '12:00', 'noon is twelve, not zero');
+  assert.equal(fmtClockShort('06:22 (EET)'), '6:22', 'the timezone decoration is stripped');
+  assert.equal(fmtClockShort('-:-'), '--:--', 'a missing time stays missing');
+
+  // 1 Ramadan 1448 is a Monday, so the month opens in the second column.
+  assert.equal(weekdayIndex('Monday'), 1);
+  assert.equal(weekdayIndex('Sunday'), 0, 'the week starts on Sunday');
+  assert.equal(weekdayIndex('Saturday'), 6);
+  assert.equal(weekdayIndex('Yawm al-Ithnayn'), -1, 'an unknown name must not pad the grid');
+  // The renderer clamps that -1, or every cell would shift a column left.
+  assert.equal(Math.max(0, weekdayIndex('nonsense')), 0);
+}
+
+console.log('core: 13 groups passed');

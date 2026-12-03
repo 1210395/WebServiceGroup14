@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=14"),
+    url("assets/lattice.svg?v=18"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=14") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=14") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=18") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=18") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -502,6 +502,110 @@ main { position: relative; z-index: 2; }
 .month th { color: var(--cream-45); font-weight: 400; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; position: sticky; top: 0; background: var(--ink-2); }
 .month td { font-variant-numeric: tabular-nums; color: var(--cream-70); }
 .month tr[data-today='1'] td { color: var(--brass-lift); }
+
+/* --------------------------------------------------- the Ramadan calendar */
+/* Hairline grid built the same way as the glance strip: one background behind
+   the whole thing, a 1px gap, and opaque cells sitting on top of it. */
+
+.calgrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line-2);
+  font-variant-numeric: tabular-nums;
+}
+.calgrid__head {
+  background: var(--ink-3);
+  padding: 0.4rem 0.2rem;
+  text-align: center;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cream-45);
+}
+[dir='rtl'] .calgrid__head { letter-spacing: 0; text-transform: none; font-size: 0.62rem; }
+
+.calgrid__pad { background: rgba(12, 26, 21, 0.72); }
+
+.calgrid__day {
+  position: relative;
+  background: var(--ink-2);
+  padding: 0.42rem 0.25rem 0.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.08rem;
+  min-height: 4.4rem;
+  align-content: start;
+}
+.calgrid__n {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--cream);
+  font-variation-settings: 'opsz' 20;
+}
+[dir='rtl'] .calgrid__n { font-family: var(--display-ar); }
+.calgrid__greg { font-size: 0.56rem; color: var(--cream-45); line-height: 1.2; }
+.calgrid__t { font-size: 0.66rem; line-height: 1.35; }
+.calgrid__t--imsak { color: var(--cream-70); }
+.calgrid__t--iftar { color: var(--brass-lift); }
+
+/* The last ten nights are what the month is counted towards, so they carry a
+   warmer ground and the 27th is lifted out of them again. */
+.calgrid__day.is-ten { background: color-mix(in srgb, var(--brass) 9%, var(--ink-2)); }
+.calgrid__day.is-ten .calgrid__greg { color: rgba(227, 198, 132, 0.5); }
+.calgrid__day.is-qadr { background: color-mix(in srgb, var(--brass) 18%, var(--ink-2)); }
+.calgrid__day.is-qadr .calgrid__n { color: var(--brass-lift); }
+.calgrid__day.is-qadr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--brass);
+  pointer-events: none;
+}
+.calgrid__day.is-first::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--brass);
+}
+.calgrid__day.is-today .calgrid__n { color: var(--brass-lift); }
+.calgrid__day.is-today { box-shadow: inset 0 0 0 1px var(--brass-lift); }
+
+.calgrid__key {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  font-size: 0.68rem;
+  color: var(--cream-45);
+}
+.calgrid__key li { display: flex; align-items: center; gap: 0.4rem; }
+.calgrid__swatch {
+  width: 0.85rem; height: 0.85rem;
+  border: 1px solid var(--line-2);
+  flex: none;
+}
+.calgrid__swatch--ten { background: color-mix(in srgb, var(--brass) 9%, var(--ink-2)); }
+.calgrid__swatch--qadr { background: color-mix(in srgb, var(--brass) 18%, var(--ink-2)); border-color: var(--brass); }
+.calgrid__key-note { color: rgba(243, 237, 225, 0.35); }
+
+.month > .btn { justify-self: start; }
+
+@media (min-width: 560px) {
+  .calgrid__day { min-height: 5.1rem; padding-block: 0.55rem 0.6rem; }
+  .calgrid__n { font-size: 1.25rem; }
+  .calgrid__greg { font-size: 0.62rem; }
+  .calgrid__t { font-size: 0.72rem; }
+  .calgrid__head { font-size: 0.62rem; padding-block: 0.5rem; }
+}
 
 .disclaimer {
   max-width: 78rem;
@@ -986,7 +1090,16 @@ main { position: relative; z-index: 2; }
   .select__label { display: none; }
   select, .pill { font-size: 0.76rem; }
   select { max-width: 11rem; }
+  /* Install drops to its glyph so the three controls hold one row at 360px
+     instead of wrapping the bar to a third. The label stays as the aria-label. */
+  .pill--icon .pill__text { display: none; }
+  .pill--icon { padding-inline: 0.7rem; }
 }
+
+.pill--icon { display: inline-flex; align-items: center; gap: 0.45rem; }
+.pill__glyph { display: block; width: 1rem; height: 1rem; }
+.pill__glyph svg { width: 100%; height: 100%; display: block; }
+
 
 /* ----------------------------------------------------------------- week */
 
@@ -1189,7 +1302,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=14"),
+    url("assets/lattice.svg?v=18"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1214,7 +1327,9 @@ main { position: relative; z-index: 2; }
     linear-gradient(to bottom, rgba(12,26,21,0.76) 0%, rgba(12,26,21,0.62) 45%, rgba(12,26,21,0.97) 100%);
 }
 [dir="rtl"] .hero__bg img { object-position: center 35%; }
-.hero { padding-block-end: clamp(4rem, 9vw, 7rem); }
+/* Floor kept low so the glance strip reaches the fold on a phone; the upper
+   end is what gives the photograph room on a desktop. */
+.hero { padding-block-end: clamp(2.25rem, 9vw, 7rem); }
 
 /* --------------------------------------------------------- city shortcuts */
 
@@ -1313,7 +1428,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=14");
+  background-image: url("assets/lattice.svg?v=18");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }
@@ -1351,4 +1466,36 @@ main { position: relative; z-index: 2; }
 
 @media (min-width: 980px) {
   .foot { grid-template-columns: 1.25fr 1fr 1fr 1fr; }
+}
+
+/* ------------------------------------------- the hero, on a phone */
+/* Everything here exists to get the glance strip to the fold. At 360x640 the
+   hero was 983px tall and the strip started at 1111px, two screens down. */
+
+/* The dial charts the same day the timeline band below charts with the whole
+   page width, and once the grid stacks it costs 300px of the first screen. */
+@media (max-width: 760px) {
+  .hero__dial { display: none; }
+}
+
+@media (max-width: 700px) {
+  .hero { padding-block-start: 1.5rem; }
+  .hero .eyebrow { margin-block-end: 0.9rem; }
+  .search { margin-block-start: 1.2rem; }
+  .cities { margin-block-start: 1.1rem; }
+  /* A grid item's automatic minimum size is its content, so without this the
+     one-line chip row below widens the whole page instead of scrolling. */
+  .hero__words { min-width: 0; }
+  /* Eleven chips wrap to four rows at 360px. One swipeable row instead, which
+     is also how the chips read as a set rather than a block of buttons. */
+  .cities__row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .cities__row::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; scroll-snap-align: start; }
 }

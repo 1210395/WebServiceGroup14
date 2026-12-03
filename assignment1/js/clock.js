@@ -106,6 +106,30 @@ export function toISODate(d = new Date()) {
   return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 }
 
+/**
+ * Clock without the meridiem, for cells too narrow to hold one. Only safe where
+ * the half of the day is already certain from context: imsak is always before
+ * dawn and maghrib always at dusk, so "5:12" cannot be read two ways there.
+ */
+export function fmtClockShort(hhmm) {
+  const mins = toMinutes(hhmm);
+  if (mins === null) return '--:--';
+  const h24 = Math.floor(mins / 60);
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return h12 + ':' + pad2(mins % 60);
+}
+
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * Which column a day belongs in, counting from Sunday, which is where the week
+ * starts across the Arab world. Used to pad the calendar grid so the first of
+ * the month lands under its real weekday instead of always in column one.
+ */
+export function weekdayIndex(weekdayEn) {
+  return WEEKDAYS_EN.indexOf(weekdayEn);
+}
+
 /** Index of the hourly slot a local wall-clock time falls in, for the weather. */
 export function hourIndexAt(hourlyTimes, isoDate, minutes) {
   if (minutes === null) return -1;

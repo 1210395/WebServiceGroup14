@@ -34,8 +34,8 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=14">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="assets/fonts.css?v=18">
+<link rel="stylesheet" href="styles.css?v=18">
 
 <script type="application/ld+json">
 {
@@ -105,7 +105,12 @@
       <span class="select__label" data-i18n="methodLabel">Calculation method</span>
       <select id="method"></select>
     </label>
-    <button id="installBtn" class="pill" type="button" hidden data-i18n="install">Install app</button>
+    <button id="installBtn" class="pill pill--icon" type="button" hidden data-i18n-aria="install" aria-label="Install app">
+      <span class="pill__glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+      </span>
+      <span class="pill__text" data-i18n="install">Install app</span>
+    </button>
     <button id="langBtn" class="pill" type="button" data-i18n="langToggle" data-i18n-aria="langToggleAria">العربية</button>
   </div>
 </header>
@@ -116,9 +121,9 @@
 
   <section class="hero">
    <div class="hero__bg" aria-hidden="true">
-     <img src="assets/img/street-1600.webp"
-          srcset="assets/img/street-900.webp 900w, assets/img/street-1600.webp 1600w"
-          sizes="100vw" width="1600" height="899" fetchpriority="high" decoding="async" alt="">
+     <img src="assets/img/alley-1600.webp"
+          srcset="assets/img/alley-900.webp 900w, assets/img/alley-1600.webp 1600w"
+          sizes="100vw" width="1600" height="1065" fetchpriority="high" decoding="async" alt="">
    </div>
    <div class="hero__grid">
     <div class="hero__words">
@@ -234,10 +239,10 @@
 
   <section class="band band--photo">
     <figure class="photo">
-      <img src="assets/img/lantern-1600.webp"
-           srcset="assets/img/lantern-900.webp 900w, assets/img/lantern-1600.webp 1600w"
+      <img src="assets/img/star-1600.webp"
+           srcset="assets/img/star-900.webp 900w, assets/img/star-1600.webp 1600w"
            sizes="(min-width: 900px) 52vw, 100vw"
-           width="1600" height="949" loading="lazy" decoding="async"
+           width="1600" height="1065" loading="lazy" decoding="async"
            alt="" data-i18n-alt="photoAlt">
       <figcaption>
         <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="photoKicker">Why a lantern</span></p>
@@ -335,10 +340,10 @@
   <div class="foot__credits">
     <h2 data-i18n="credits">Photographs</h2>
     <ul>
-      <li><a href="https://commons.wikimedia.org/wiki/File:Fanous_Ramadan.jpg" rel="noopener nofollow" target="_blank">Fanous Ramadan</a>
-        — Ibrahim.ID, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license" target="_blank">CC BY-SA 3.0</a></li>
-      <li><a href="https://commons.wikimedia.org/wiki/File:El_moez_street_..jpg" rel="noopener nofollow" target="_blank">El moez street</a>
-        — Maro tharwat, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license" target="_blank">CC BY-SA 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Ramadan_decorations._Jerusalem_by_night_045_-_Aug_2011.jpg" rel="noopener nofollow" target="_blank">Ramadan decorations, Jerusalem by night</a>
+        — Guillaume Paumier, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener nofollow license" target="_blank">CC BY 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Star_paper_lantern_in_Jerusalem_035_-_Aug_2011.jpg" rel="noopener nofollow" target="_blank">Star paper lantern in Jerusalem</a>
+        — Guillaume Paumier, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener nofollow license" target="_blank">CC BY 3.0</a></li>
     </ul>
   </div>
   <div class="foot__meta">
@@ -354,7 +359,7 @@
   </div>
 </footer>
 
-<script type="module" src="js/app.js?v=14"></script>
-<script type="module" src="js/motion.js?v=14"></script>
+<script type="module" src="js/app.js?v=18"></script>
+<script type="module" src="js/motion.js?v=18"></script>
 </body>
 </html>

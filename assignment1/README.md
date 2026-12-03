@@ -138,6 +138,11 @@ test/core.test.mjs
 Place data © OpenStreetMap contributors (ODbL). Weather by Open-Meteo (CC BY 4.0).
 Prayer times by AlAdhan. Verse text and recitation by Quran Cloud.
 
+Both photographs are of Ramadan in the Old City of Jerusalem, August 2011, by Guillaume
+Paumier, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) and credited
+in the page footer. Attribution-only on purpose: a share-alike photograph would put its
+own licence on anything built around it.
+
 Times are calculated, not observed, and conventions differ between authorities — check
 against your local mosque before relying on them.
 

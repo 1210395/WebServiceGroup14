@@ -112,6 +112,15 @@ export const STR = {
     monthThis: 'This month',
     monthRamadan: 'Ramadan',
 
+    weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    gridImsak: 'Imsak',
+    gridIftar: 'Iftar',
+    gridLegend: 'Top time is imsak, bottom is iftar',
+    gridFirstDay: 'First day of Ramadan',
+    gridLastTen: 'The last ten nights',
+    gridQadr: 'The 27th night',
+    gridLength: 'Ramadan {year} runs {n} days on this calculation',
+
     share: 'Share today',
     shareCopied: 'Copied to clipboard',
 
@@ -148,11 +157,10 @@ export const STR = {
 
     hourlyTitle: 'Around iftar',
 
-    photoKicker: 'Why a lantern',
-    photoTitle: 'The fanous came from a street, not a scripture',
-    photoBody: 'The word is Greek before it is Arabic — phanos, a light. Cairo tells it that people came out with lanterns to greet the Fatimid caliph al-Muizz when he arrived during Ramadan, and a thousand years later the fanous is the one object that says Ramadan as plainly as the crescent does. That is why it sits in this page\u2019s mark.',
-    photoAlt: 'A pierced metal Ramadan lantern lit from inside, throwing coloured light across a dark wall.',
-    streetAlt: 'Minarets on al-Muizz street in Cairo lit at night, with a thin crescent moon above them.',
+    photoKicker: 'Why the lanterns',
+    photoTitle: 'In the Old City the month arrives as wiring and paper',
+    photoBody: 'These are the alleys of Jerusalem a few nights into Ramadan: bulb strings pinned to stone vaults centuries older than electricity, and paper stars hung between them by the shopkeepers and families living underneath. No scripture asks for any of it. The decoration is simply how a month kept inside the body — no eating, no drinking, nothing to see — is made visible from the street.',
+    photoAlt: 'A paper star lantern hanging from a wire in a Jerusalem alley at night, the old stone wall behind it lit amber.',
     streetCaption: 'Al-Muizz street, Cairo — the crescent above the minarets that gave the lantern its home.',
     credits: 'Photographs',
 
@@ -291,6 +299,15 @@ export const STR = {
     monthThis: 'هذا الشهر',
     monthRamadan: 'رمضان',
 
+    weekdaysShort: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+    gridImsak: 'الإمساك',
+    gridIftar: 'الإفطار',
+    gridLegend: 'الوقت الأعلى للإمساك والأسفل للإفطار',
+    gridFirstDay: 'أول أيام رمضان',
+    gridLastTen: 'العشر الأواخر',
+    gridQadr: 'ليلة السابع والعشرين',
+    gridLength: 'رمضان {year} يقع في {n} يومًا على هذا الحساب',
+
     share: 'شارك مواقيت اليوم',
     shareCopied: 'نُسخ إلى الحافظة',
 
@@ -327,11 +344,10 @@ export const STR = {
 
     hourlyTitle: 'حول الإفطار',
 
-    photoKicker: 'لماذا الفانوس',
-    photoTitle: 'الفانوس جاء من الشارع لا من النصّ',
-    photoBody: 'الكلمة يونانية قبل أن تكون عربية — فانوس أي الضوء. وتروي القاهرة أن أهلها خرجوا بالفوانيس لاستقبال المعزّ لدين الله الفاطمي حين قدم في رمضان، وبعد ألف عام صار الفانوس أكثر ما يقول «رمضان» وضوحًا بعد الهلال. ولهذا هو علامة هذه الصفحة.',
-    photoAlt: 'فانوس رمضان معدني مُفرَّغ مضاء من الداخل، يلقي ضوءًا ملوّنًا على جدار معتم.',
-    streetAlt: 'مآذن شارع المعزّ في القاهرة مضاءة ليلًا، وفوقها هلال رفيع.',
+    photoKicker: 'لماذا الزينة',
+    photoTitle: 'في البلدة القديمة يصل الشهر أسلاكًا وورقًا',
+    photoBody: 'هذه أزقّة القدس بعد ليالٍ من دخول رمضان: أسلاك مصابيح مثبّتة في عقود حجريّة أقدم من الكهرباء نفسها، ونجوم من ورق معلّقة بينها، علّقها أصحاب الدكاكين وأهل الحارة الساكنون تحتها. لا نصّ يطلب شيئًا من هذا. الزينة ببساطة هي الطريقة التي يصير بها شهرٌ محفوظ داخل الجسد — لا أكل ولا شرب ولا شيء يُرى — ظاهرًا من الشارع.',
+    photoAlt: 'نجمة ورقية معلّقة على سلك في زقاق بالقدس ليلًا، وخلفها جدار حجري قديم يضيئه ضوء كهرماني.',
     streetCaption: 'شارع المعزّ، القاهرة — الهلال فوق المآذن التي منها جاء الفانوس.',
     credits: 'الصور',
 
