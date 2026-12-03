@@ -1,14 +1,14 @@
-import * as api from './api.js?v=25';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=25';
+import * as api from './api.js?v=26';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=26';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=25';
-import { buildIcs } from './ics.js?v=25';
-import { dialSvg } from './dial.js?v=25';
-import * as notify from './notify.js?v=25';
-import * as compass from './compass.js?v=25';
+} from './clock.js?v=26';
+import { buildIcs } from './ics.js?v=26';
+import { dialSvg } from './dial.js?v=26';
+import * as notify from './notify.js?v=26';
+import * as compass from './compass.js?v=26';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -714,8 +714,8 @@ function renderAyah() {
     ? `${t('ayahSurah')} ${a.surah.ar} · ${a.ref}`
     : `${t('ayahSurah')} ${a.surah.en} · ${a.ref}`;
   box.innerHTML = html`
-    <p class="ayah__ar">${esc(a.ar)}</p>
-    <p class="ayah__en">${esc(a.en)}</p>
+    <p class="ayah__ar" lang="ar" dir="rtl">${esc(a.ar)}</p>
+    <p class="ayah__en" lang="en" dir="ltr">${esc(a.en)}</p>
     <span class="ayah__tools">
       <button class="ghost" id="playBtn" type="button">${esc(t('ayahListen'))}</button>
     </span>`;

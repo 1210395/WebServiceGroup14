@@ -212,16 +212,31 @@ export async function timings(lat, lon, { date, method = 4, tz }) {
   return { entry, data: unwrap(entry) };
 }
 
+/**
+ * Two cards want the same Gregorian month on load: the month table and the
+ * seven-day strip. They share one promise per month so that is one request and
+ * not two — the service worker cannot swallow the repeat on a first, uncached
+ * visit, which is exactly when a 40 KB duplicate costs the most.
+ */
+const months = new Map();
+
 export async function monthCalendar(lat, lon, { year, month, method = 4, tz }) {
   const params = { latitude: lat.toFixed(4), longitude: lon.toFixed(4), method: String(method) };
   if (tz) params.timezonestring = tz;
-  const entry = await call({
-    provider: 'aladhan',
-    path: '/v1/calendar/' + year + '/' + month,
-    label: 'Month · ' + month + '/' + year,
-    params,
-  });
-  return { entry, data: unwrap(entry) };
+  const key = [year, month, params.latitude, params.longitude, params.method, tz || ''].join('|');
+
+  if (!months.has(key)) {
+    const pending = call({
+      provider: 'aladhan',
+      path: '/v1/calendar/' + year + '/' + month,
+      label: 'Month · ' + month + '/' + year,
+      params,
+    }).then((entry) => ({ entry, data: unwrap(entry) }));
+    // Never cache a failure, or the card could never recover from one.
+    pending.catch(() => months.delete(key));
+    months.set(key, pending);
+  }
+  return months.get(key);
 }
 
 /** A Hijri month, which is how you ask for Ramadan rather than a Gregorian span. */
