@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=26"),
+    url("assets/lattice.svg?v=27"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=26") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=26") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=27") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=27") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -773,6 +773,8 @@ main { position: relative; z-index: 2; }
 .foot__sources ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
 .foot__sources li { font-size: 0.82rem; color: var(--cream-45); }
 .foot__sources strong { color: var(--cream-70); font-weight: 600; }
+.foot__sources a { color: inherit; text-decoration: none; }
+.foot__sources a:hover strong, .foot__sources a:focus-visible strong { color: var(--brass); }
 .foot__meta { display: grid; gap: 0.6rem; align-content: start; font-size: 0.82rem; color: var(--cream-45); }
 .foot__meta p { margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .foot__by { color: var(--cream-45); }
@@ -1341,7 +1343,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=26"),
+    url("assets/lattice.svg?v=27"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1467,7 +1469,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=26");
+  background-image: url("assets/lattice.svg?v=27");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }
@@ -1537,4 +1539,14 @@ main { position: relative; z-index: 2; }
   }
   .cities__row::-webkit-scrollbar { display: none; }
   .chip { flex: 0 0 auto; scroll-snap-align: start; }
+}
+
+/* A finger needs 44px whatever the screen is: a touchscreen laptop at 1440 needs
+   it as much as a phone does, and a mouse at 360 does not. Hence pointer, not
+   width. Lives at the end of the file because the base rules come later than the
+   media blocks above and would otherwise win on source order. */
+@media (pointer: coarse) {
+  .chip { min-height: 44px; padding-inline: 1rem; }
+  .switcher button { min-height: 44px; padding-inline: 1rem; }
+  .foot__sources a { display: inline-block; padding-block: 0.5rem; }
 }

@@ -1,14 +1,14 @@
-import * as api from './api.js?v=26';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=26';
+import * as api from './api.js?v=27';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=27';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=26';
-import { buildIcs } from './ics.js?v=26';
-import { dialSvg } from './dial.js?v=26';
-import * as notify from './notify.js?v=26';
-import * as compass from './compass.js?v=26';
+} from './clock.js?v=27';
+import { buildIcs } from './ics.js?v=27';
+import { dialSvg } from './dial.js?v=27';
+import * as notify from './notify.js?v=27';
+import * as compass from './compass.js?v=27';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -141,8 +141,8 @@ function methodName() {
 
 function fillSources() {
   el('sources').innerHTML = Object.values(api.PROVIDERS).map((p) => html`
-    <li><strong>${esc(p.name)}</strong> — ${esc(pick(p.what))}
-      <a href="${p.site}" rel="noopener nofollow" target="_blank">↗</a></li>
+    <li><a href="${p.site}" rel="noopener nofollow" target="_blank"
+        ><strong>${esc(p.name)}</strong><span aria-hidden="true"> ↗</span></a> — ${esc(pick(p.what))}</li>
   `).join('') + html`
     <li>${lang() === 'ar'
       ? 'بيانات الأماكن © مساهمو OpenStreetMap، رخصة ODbL. بيانات الطقس من Open-Meteo، رخصة CC BY 4.0.'
