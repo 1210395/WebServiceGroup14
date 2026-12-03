@@ -1,14 +1,14 @@
-import * as api from './api.js?v=28';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=28';
+import * as api from './api.js?v=29';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=29';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=28';
-import { buildIcs } from './ics.js?v=28';
-import { dialSvg } from './dial.js?v=28';
-import * as notify from './notify.js?v=28';
-import * as compass from './compass.js?v=28';
+} from './clock.js?v=29';
+import { buildIcs } from './ics.js?v=29';
+import { dialSvg } from './dial.js?v=29';
+import * as notify from './notify.js?v=29';
+import * as compass from './compass.js?v=29';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -593,7 +593,9 @@ async function shareToday() {
 function renderWeather() {
   const box = el('weather');
   if (!state.weather || !state.timings) {
-    box.innerHTML = '<span class="skeleton" style="width:50%"></span>';
+    box.innerHTML = state.weatherFailed
+      ? html`<p class="muted">${esc(t('failTitle'))}</p>`
+      : '<span class="skeleton" style="width:50%"></span>';
     return;
   }
   const hourly = state.weather.hourly;
@@ -931,6 +933,7 @@ async function refresh() {
   setBusy(true);
   const { lat, lon } = state.city;
 
+  state.weatherFailed = false;
   try {
     const { data: wx } = await api.weather(lat, lon, { method: state.weatherVerb });
     state.weather = wx;
@@ -938,6 +941,9 @@ async function refresh() {
     state.utcOffset = wx.utc_offset_seconds;
   } catch {
     state.tz = null;
+    // Remember that it FAILED, so the card can say so instead of showing a
+    // loading skeleton for ever — a skeleton that never resolves reads as broken.
+    state.weatherFailed = true;
   }
 
   try {
@@ -951,6 +957,7 @@ async function refresh() {
     if (!saved) {
       showFatal(err);
       setBusy(false);
+      loadPanels(lat, lon);
       return;
     }
     // Fall back to the last good answer for today rather than showing nothing.
@@ -977,6 +984,16 @@ async function refresh() {
   setBusy(false);
 
   // Secondary panels fill in as they arrive; none of them block the times.
+  loadPanels(lat, lon);
+}
+
+/**
+ * The cards that do not depend on the prayer-times answer. The verse needs no
+ * AlAdhan call at all, so a failure there must never leave it blank: these run
+ * even when the times could not be fetched, and each renders its own message if
+ * its own request is the one that fails.
+ */
+function loadPanels(lat, lon) {
   loadAyah();
   loadQibla(lat, lon);
   loadMonth(lat, lon);
