@@ -8,7 +8,7 @@
  * different key and can never be mistaken for today's.
  */
 
-const VERSION = 'v34';
+const VERSION = 'v36';
 const CACHE = 'hilal-shell-' + VERSION;
 const DATA_CACHE = 'hilal-data-' + VERSION;
 
@@ -16,17 +16,17 @@ const SHELL = [
   './',
   'index.html',
   'privacy.html',
-  'styles.css?v=34',
-  'assets/fonts.css?v=34',
-  'js/app.js?v=34',
-  'js/motion.js?v=34',
-  'js/api.js?v=34',
-  'js/clock.js?v=34',
-  'js/i18n.js?v=34',
-  'js/ics.js?v=34',
-  'js/dial.js?v=34',
-  'js/notify.js?v=34',
-  'js/compass.js?v=34',
+  'styles.css?v=36',
+  'assets/fonts.css?v=36',
+  'js/app.js?v=36',
+  'js/motion.js?v=36',
+  'js/api.js?v=36',
+  'js/clock.js?v=36',
+  'js/i18n.js?v=36',
+  'js/ics.js?v=36',
+  'js/dial.js?v=36',
+  'js/notify.js?v=36',
+  'js/compass.js?v=36',
   'assets/favicon.svg',
   'assets/mark.svg',
   'assets/lattice.svg',
@@ -111,8 +111,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          // Only a real page is worth keeping. Caching a 404 or a 5xx would hand
+          // that same error back offline, long after the address started working.
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then((hit) => hit || caches.match('index.html'))),

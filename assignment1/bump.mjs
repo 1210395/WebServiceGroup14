@@ -4,7 +4,7 @@
 //   node bump.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const FILES = ['index.html', 'privacy.html', 'js/app.js', 'sw.js', 'styles.css'];
+const FILES = ['index.html', 'privacy.html', '404.html', 'js/app.js', 'sw.js', 'styles.css'];
 const VERSION = /\?v=(\d+)/g;
 
 let next = 0;
