@@ -124,6 +124,15 @@ assert.equal(localDateTime('bad', '05:16'), null);
   assert.equal(Math.round(needleAngle(157.4, 157.4)), 0, 'facing the qibla: needle points straight up');
   assert.equal(Math.round(needleAngle(10, 350)), 20, 'wraps past north without going negative');
   assert.ok(needleAngle(10, 350) >= 0 && needleAngle(10, 350) < 360, 'always inside one turn');
+
+  // The card works the distance out itself; only the bearing comes from AlAdhan.
+  const { distanceKm, KAABA } = await import('../js/compass.js');
+  const near = (got, want, tol, why) =>
+    assert.ok(Math.abs(got - want) <= tol, `${why}: got ${Math.round(got)}, wanted ~${want}`);
+  near(distanceKm(31.9038, 35.2034), 1252, 15, 'Ramallah to Makkah');
+  near(distanceKm(51.5074, -0.1278), 4794, 40, 'London to Makkah');
+  assert.equal(Math.round(distanceKm(KAABA.lat, KAABA.lon)), 0, 'the Kaaba is no distance from itself');
+  assert.ok(distanceKm(-33.87, 151.21) < 20100, 'never more than half the earth round');
 }
 
 // 13. The calendar grid: compact clocks, and the column the first day lands in.

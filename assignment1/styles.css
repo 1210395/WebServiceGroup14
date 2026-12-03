@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=18"),
+    url("assets/lattice.svg?v=19"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=18") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=18") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=19") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=19") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -451,10 +451,12 @@ main { position: relative; z-index: 2; }
 }
 .compass__needle {
   width: 2px;
-  height: 46px;
+  /* Percentages so the needle follows the dial when the card gives it room:
+     -50% of its own height puts the pivot exactly on the hub at any size. */
+  height: 36%;
   background: linear-gradient(var(--brass-lift), var(--brass));
   transform-origin: 50% 100%;
-  transform: translateY(-23px) rotate(var(--deg));
+  transform: translateY(-50%) rotate(var(--deg));
   transition: transform 900ms var(--ease);
 }
 .compass__hub {
@@ -464,6 +466,33 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
 }
 .qibla__read { display: grid; gap: 0.2rem; }
+
+.qibla__facts {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  font-size: 0.82rem;
+}
+.qibla__facts div {
+  display: grid;
+  gap: 0.15rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--line);
+}
+.qibla__facts dt { color: var(--cream-45); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+[dir='rtl'] .qibla__facts dt { letter-spacing: 0; text-transform: none; font-size: 0.76rem; }
+.qibla__facts dd { margin: 0; color: var(--cream-70); font-variant-numeric: tabular-nums; }
+
+/* Beside the verse the qibla card is as tall as whichever ayah of the day
+   landed there, so the compass takes that room instead of floating in it. */
+@media (min-width: 900px) {
+  .qibla { flex-direction: column; align-items: stretch; gap: 1.5rem; }
+  .compass { width: min(100%, 14rem); height: auto; aspect-ratio: 1; margin-inline: auto; }
+  .compass::before { top: 10px; }
+  .qibla__read { justify-items: center; text-align: center; }
+  .qibla__deg { font-size: 3rem; }
+}
 .qibla__deg {
   font-family: var(--display);
   font-size: 2.4rem;
@@ -1302,7 +1331,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=18"),
+    url("assets/lattice.svg?v=19"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1428,7 +1457,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=18");
+  background-image: url("assets/lattice.svg?v=19");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }

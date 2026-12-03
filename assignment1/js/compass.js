@@ -62,3 +62,20 @@ export function stop() {
 /** How far to rotate the needle so it points at the Kaaba from where you stand. */
 export const needleAngle = (qiblaBearing, heading) =>
   heading === null ? qiblaBearing : (((qiblaBearing - heading) % 360) + 360) % 360;
+
+/** The Kaaba, for the one measurement the qibla card can work out for itself. */
+export const KAABA = { lat: 21.4225, lon: 39.8262 };
+
+/**
+ * Great-circle distance in kilometres. The bearing comes from AlAdhan, but the
+ * distance needs no call: both points are already known.
+ */
+export function distanceKm(lat, lon, to = KAABA) {
+  const R = 6371;
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(to.lat - lat);
+  const dLon = rad(to.lon - lon);
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(rad(lat)) * Math.cos(rad(to.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}

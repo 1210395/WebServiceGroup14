@@ -1,14 +1,14 @@
-import * as api from './api.js?v=18';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=18';
+import * as api from './api.js?v=19';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=19';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=18';
-import { buildIcs } from './ics.js?v=18';
-import { dialSvg } from './dial.js?v=18';
-import * as notify from './notify.js?v=18';
-import * as compass from './compass.js?v=18';
+} from './clock.js?v=19';
+import { buildIcs } from './ics.js?v=19';
+import { dialSvg } from './dial.js?v=19';
+import * as notify from './notify.js?v=19';
+import * as compass from './compass.js?v=19';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -664,7 +664,17 @@ function renderQibla() {
         : ''}
       ${state.compassLive ? html`<p class="muted">${esc(t('compassLive'))}</p>` : ''}
       ${!compass.supported() ? html`<p class="muted">${esc(t('compassNone'))}</p>` : ''}
-    </div>`;
+    </div>
+    <dl class="qibla__facts">
+      <div>
+        <dt>${esc(t('qiblaDistance'))}</dt>
+        <dd><bdi>${esc(Math.round(compass.distanceKm(state.city.lat, state.city.lon)).toLocaleString(lang() === 'ar' ? 'en' : lang()))} ${esc(t('km'))}</bdi></dd>
+      </div>
+      <div>
+        <dt>${esc(t('qiblaKaabaAt'))}</dt>
+        <dd><bdi>${esc(compass.KAABA.lat)}, ${esc(compass.KAABA.lon)}</bdi></dd>
+      </div>
+    </dl>`;
 
   el('compassBtn')?.addEventListener('click', startCompass);
 }

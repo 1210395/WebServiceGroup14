@@ -61,6 +61,9 @@ export const STR = {
     qiblaTitle: 'Qibla',
     qiblaSub: 'Bearing from true north to the Kaaba',
     qiblaDeg: 'from north',
+    qiblaDistance: 'Distance to the Kaaba',
+    qiblaKaabaAt: 'The Kaaba sits at',
+    km: 'km',
 
     calTitle: 'Whole month',
     calSub: 'Every day of the month, and a calendar file you can subscribe to',
@@ -248,6 +251,9 @@ export const STR = {
     qiblaTitle: 'اتجاه القبلة',
     qiblaSub: 'الزاوية من الشمال الحقيقي إلى الكعبة',
     qiblaDeg: 'من الشمال',
+    qiblaDistance: 'المسافة إلى الكعبة',
+    qiblaKaabaAt: 'إحداثيات الكعبة',
+    km: 'كم',
 
     calTitle: 'الشهر كامل',
     calSub: 'مواقيت كل أيام الشهر، وملف تقويم يمكنك إضافته إلى هاتفك',
