@@ -53,7 +53,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=24"),
+    url("assets/lattice.svg?v=25"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -122,8 +122,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=24") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=24") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=25") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=25") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -866,7 +866,17 @@ main { position: relative; z-index: 2; }
 
 /* -------------------------------------------------------- pointer feel */
 
-.cursor-dot, .cursor-ring {
+/* The real pointer is never taken away.
+
+   This used to hide the native cursor (cursor: none) and draw a dot plus a
+   trailing ring in its place. That trade is a bad one: the moment the drawn
+   cursor is invisible for any reason -- a background it cannot be seen on, a
+   repaint, a window the pointer re-enters without moving -- the visitor has no
+   pointer at all and no way to guess why. It cost exactly that twice.
+
+   So the arrow stays, and the ring is only an accent trailing behind it. */
+
+.cursor-ring {
   position: fixed;
   top: 0;
   inset-inline-start: 0;
@@ -874,22 +884,8 @@ main { position: relative; z-index: 2; }
   pointer-events: none;
   border-radius: 50%;
   opacity: 1;
-  transition: opacity 250ms var(--ease);
-}
-.cursor-dot {
-  width: 5px; height: 5px;
-  background: var(--brass-lift);
-  /* The page is not dark everywhere: on the brass band this dot sits on its own
-     colour. The dark halo is invisible against the ink and outlines the dot
-     against the brass, so the pointer never vanishes. */
-  box-shadow: 0 0 0 1.5px rgba(10, 22, 18, 0.55);
-}
-.cursor-ring {
   width: 30px; height: 30px;
-  /* Was rgba(200,162,76,.55) -- the CTA band's exact colour, so the ring
-     composited to nothing on it. Lifted, and outlined on both edges. */
-  border: 1px solid rgba(227, 198, 132, 0.62);
-  box-shadow: 0 0 0 1px rgba(10, 22, 18, 0.32), inset 0 0 0 1px rgba(10, 22, 18, 0.32);
+  border: 1px solid rgba(227, 198, 132, 0.45);
   transition: width 400ms var(--ease), height 400ms var(--ease),
               border-color 400ms var(--ease), background-color 400ms var(--ease), opacity 250ms var(--ease);
 }
@@ -899,16 +895,7 @@ main { position: relative; z-index: 2; }
   background: rgba(200, 162, 76, 0.10);
 }
 .cursor-ring.is-down { width: 22px; height: 22px; background: rgba(200, 162, 76, 0.22); }
-.cursor-away .cursor-dot, .cursor-away .cursor-ring { opacity: 0; }
-
-/* The native arrow steps aside, but text fields keep their caret cue. */
-.has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
-.has-cursor input, .has-cursor select, .has-cursor textarea { cursor: auto; }
-/* While the drawn cursor is hidden there must be a real one: hiding both is how
-   you end up with no pointer at all after tabbing back into the window. */
-.has-cursor.cursor-away,
-.has-cursor.cursor-away a,
-.has-cursor.cursor-away button { cursor: auto; }
+.cursor-away .cursor-ring { opacity: 0; }
 
 .btn, .pill, .ghost {
   transform: translate3d(var(--pull-x, 0), var(--pull-y, 0), 0);
@@ -1354,7 +1341,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=24"),
+    url("assets/lattice.svg?v=25"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1480,7 +1467,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=24");
+  background-image: url("assets/lattice.svg?v=25");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }

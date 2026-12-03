@@ -9,13 +9,16 @@ const finePointer = matchMedia('(pointer: fine)');
 
 const lerp = (from, to, amount) => from + (to - from) * amount;
 
-function customCursor() {
-  const dot = document.createElement('div');
+/**
+ * A ring that trails the pointer. It does NOT replace the pointer: the native
+ * arrow stays visible, because a drawn cursor that fails leaves the visitor
+ * with nothing to aim with.
+ */
+function cursorRing() {
   const ring = document.createElement('div');
-  dot.className = 'cursor-dot';
   ring.className = 'cursor-ring';
-  document.body.append(dot, ring);
-  document.documentElement.classList.add('has-cursor', 'cursor-away');
+  document.body.append(ring);
+  document.documentElement.classList.add('cursor-away');
 
   let targetX = innerWidth / 2;
   let targetY = innerHeight / 2;
@@ -34,7 +37,6 @@ function customCursor() {
     if (event.pointerType !== 'mouse') return;
     targetX = event.clientX;
     targetY = event.clientY;
-    dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
     if (frame === null) frame = requestAnimationFrame(draw);
     document.documentElement.classList.remove('cursor-away');
 
@@ -45,6 +47,7 @@ function customCursor() {
   addEventListener('pointerdown', () => ring.classList.add('is-down'), { passive: true });
   addEventListener('pointerup', () => ring.classList.remove('is-down'), { passive: true });
   document.addEventListener('mouseleave', () => document.documentElement.classList.add('cursor-away'));
+  document.addEventListener('mouseenter', () => document.documentElement.classList.remove('cursor-away'));
 }
 
 /** Buttons lean a few pixels toward the pointer, then settle back. */
@@ -102,7 +105,7 @@ function init() {
   revealHero();
   if (reduced.matches) return;
   if (finePointer.matches) {
-    customCursor();
+    cursorRing();
     magneticButtons();
     cardSpotlight();
   }
