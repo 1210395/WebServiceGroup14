@@ -1,14 +1,14 @@
-import * as api from './api.js?v=29';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=29';
+import * as api from './api.js?v=30';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=30';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=29';
-import { buildIcs } from './ics.js?v=29';
-import { dialSvg } from './dial.js?v=29';
-import * as notify from './notify.js?v=29';
-import * as compass from './compass.js?v=29';
+} from './clock.js?v=30';
+import { buildIcs } from './ics.js?v=30';
+import { dialSvg } from './dial.js?v=30';
+import * as notify from './notify.js?v=30';
+import * as compass from './compass.js?v=30';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -957,6 +957,7 @@ async function refresh() {
     if (!saved) {
       showFatal(err);
       setBusy(false);
+      stopSkeletons();
       loadPanels(lat, lon);
       return;
     }
@@ -1100,6 +1101,22 @@ function showFatal(err) {
       <button class="ghost" id="retryBtn" type="button">${esc(t('failRetry'))}</button>
     </div></li>`;
   el('retryBtn')?.addEventListener('click', refresh);
+}
+
+/**
+ * A loading skeleton that will never resolve reads as a broken page, which is
+ * worse than an error: it tells the visitor to keep waiting for something that
+ * is not coming. When the times cannot be fetched at all, say so wherever one
+ * is still spinning. Panels that load independently overwrite this when their
+ * own answers arrive.
+ */
+function stopSkeletons() {
+  document.querySelectorAll('.skeleton').forEach((bone) => {
+    const said = document.createElement('p');
+    said.className = 'muted';
+    said.textContent = t('failTitle');
+    bone.replaceWith(said);
+  });
 }
 
 // ------------------------------------------------------------------ search
