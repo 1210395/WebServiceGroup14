@@ -9,8 +9,8 @@ Live: <https://ramadan.novus.ps>
 | Name | Student ID |
 | --- | --- |
 | Jadallah Baragitha | 1210395 |
-| _(to fill in)_ | |
-| _(to fill in)_ | |
+| Mohammad Sheikh  | 1221541 |
+| Anas Shalabi | 1203261 |
 
 ## What it does
 
