@@ -1,14 +1,14 @@
-import * as api from './api.js?v=30';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=30';
+import * as api from './api.js?v=31';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=31';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=30';
-import { buildIcs } from './ics.js?v=30';
-import { dialSvg } from './dial.js?v=30';
-import * as notify from './notify.js?v=30';
-import * as compass from './compass.js?v=30';
+} from './clock.js?v=31';
+import { buildIcs } from './ics.js?v=31';
+import { dialSvg } from './dial.js?v=31';
+import * as notify from './notify.js?v=31';
+import * as compass from './compass.js?v=31';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -593,7 +593,10 @@ async function shareToday() {
 function renderWeather() {
   const box = el('weather');
   if (!state.weather || !state.timings) {
-    box.innerHTML = state.weatherFailed
+    // Without the times there is no Maghrib hour, so this card can never do its
+    // job — and by the time this runs the times are only absent on failure.
+    // Either way, say so rather than show a skeleton that will not resolve.
+    box.innerHTML = (state.weatherFailed || !state.timings)
       ? html`<p class="muted">${esc(t('failTitle'))}</p>`
       : '<span class="skeleton" style="width:50%"></span>';
     return;
@@ -956,6 +959,7 @@ async function refresh() {
     const saved = readSnapshot();
     if (!saved) {
       showFatal(err);
+      renderWeather();
       setBusy(false);
       stopSkeletons();
       loadPanels(lat, lon);
