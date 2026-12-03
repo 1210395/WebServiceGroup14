@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "Hilal — COM4381 Project 1 (REST walkthrough)",
+    "_postman_id": "9f2c4a31-6d58-4c0e-9c41-1448ramadan01",
+    "description": "The six requests behind Part 1 of COM4381 Project 1, in presentation order.\n\nEach one is here to demonstrate a DIFFERENT REST principle rather than repeat the same call, matching the bullets in the project brief: resource representation, the root resource URL and the paths within it, the HTTP action, the representation format, and query parameters.\n\nNone of these APIs needs a key or any authentication. Collection variables hold Ramallah's coordinates and timezone; change `lat`, `lon` and `tz` to demo another city.\n\nGroup 14 — Jadallah Baragitha (1210395), Mohammad Sheikh (1221541), Anas Shalabi (1203261).\nLive app: https://ramadan.novus.ps",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "aladhan", "value": "https://api.aladhan.com", "type": "string" },
+    { "key": "quran", "value": "https://api.alquran.cloud", "type": "string" },
+    { "key": "meteo", "value": "https://api.open-meteo.com", "type": "string" },
+    { "key": "osm", "value": "https://nominatim.openstreetmap.org", "type": "string" },
+    { "key": "lat", "value": "31.9038", "type": "string" },
+    { "key": "lon", "value": "35.2034", "type": "string" },
+    { "key": "tz", "value": "Asia/Hebron", "type": "string" },
+    { "key": "date", "value": "03-12-2026", "type": "string" },
+    { "key": "method", "value": "4", "type": "string" },
+    { "key": "city", "value": "Ramallah", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "A · Resource and path — the path identifies, the query refines",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{aladhan}}/v1/timings/{{date}}?latitude={{lat}}&longitude={{lon}}&method={{method}}&timezonestring={{tz}}",
+          "host": ["{{aladhan}}"],
+          "path": ["v1", "timings", "{{date}}"],
+          "query": [
+            { "key": "latitude", "value": "{{lat}}", "description": "Query parameter: refines the resource" },
+            { "key": "longitude", "value": "{{lon}}", "description": "Query parameter: refines the resource" },
+            { "key": "method", "value": "{{method}}", "description": "Calculation authority — 4 is Umm al-Qura, Makkah" },
+            { "key": "timezonestring", "value": "{{tz}}", "description": "Explicit IANA zone. Never omit this — see request G." }
+          ]
+        },
+        "description": "SHOWS: resource representation, the root resource URL, the paths within it, and query parameters — all four in one request.\n\nSay out loud:\n• Root resource URL  →  https://api.aladhan.com\n• Path within it     →  /v1/timings/{date}\n• The DATE is in the PATH because it identifies WHICH resource you want.\n• latitude, longitude, method, timezonestring are QUERY PARAMETERS: they refine the same resource rather than naming a different one.\n\nThat distinction — path identifies, query refines — is the heart of bullet 3 in the brief."
+      },
+      "response": []
+    },
+    {
+      "name": "B · The same provider modelling a resource with no query string at all",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{aladhan}}/v1/qibla/{{lat}}/{{lon}}",
+          "host": ["{{aladhan}}"],
+          "path": ["v1", "qibla", "{{lat}}", "{{lon}}"]
+        },
+        "description": "SHOWS: that path-vs-query is a design choice, not a rule.\n\nBoth coordinates are PATH SEGMENTS here. Put side by side with (A): one provider models one resource with a query string and another entirely with the path.\n\nReturns the qibla bearing from true north. For Ramallah: 157.4°. The app prints exactly this number on the qibla card."
+      },
+      "response": []
+    },
+    {
+      "name": "C · A different path on the same root — the inverse question",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{aladhan}}/v1/hToG/01-09-1448",
+          "host": ["{{aladhan}}"],
+          "path": ["v1", "hToG", "01-09-1448"]
+        },
+        "description": "SHOWS: several resources living under one root, each answering a different question.\n\nHijri → Gregorian. 1 Ramadan 1448 is 8 February 2027.\n\nThis exact call drives the 'Ramadan 2027 · 67 days away' badge in the live page's header, so you can show the request and then the pixel it produced.\n\nAlso note in the response: hijri.month.days = 29. Ramadan 1448 is 29 days, not 30 — the app's calendar grid is built from the length of the response array, never a hardcoded 30."
+      },
+      "response": []
+    },
+    {
+      "name": "D1 · The HTTP action is not the resource — GET",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{meteo}}/v1/forecast?latitude={{lat}}&longitude={{lon}}&hourly=temperature_2m&timezone=auto",
+          "host": ["{{meteo}}"],
+          "path": ["v1", "forecast"],
+          "query": [
+            { "key": "latitude", "value": "{{lat}}" },
+            { "key": "longitude", "value": "{{lon}}" },
+            { "key": "hourly", "value": "temperature_2m" },
+            { "key": "timezone", "value": "auto" }
+          ]
+        },
+        "description": "SHOWS: the HTTP action, part 1 of 2.\n\nSend this, then send D2 immediately after. Identical resource, identical parameters, identical representation — only the verb differs, and the answer is the same.\n\nThe app uses this call for two things at once: the weather in the hour Maghrib falls in, AND the city's UTC offset, which AlAdhan needs to return correct times."
+      },
+      "response": []
+    },
+    {
+      "name": "D2 · The HTTP action is not the resource — POST, same answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "latitude", "value": "{{lat}}", "type": "text" },
+            { "key": "longitude", "value": "{{lon}}", "type": "text" },
+            { "key": "hourly", "value": "temperature_2m", "type": "text" },
+            { "key": "timezone", "value": "auto", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{meteo}}/v1/forecast",
+          "host": ["{{meteo}}"],
+          "path": ["v1", "forecast"]
+        },
+        "description": "SHOWS: the HTTP action, part 2 of 2.\n\nThe same four parameters, moved from the query string into a form-encoded body, and the verb changed to POST. Compare the response with D1: the same.\n\nThis is the cleanest demonstration we could find in a keyless API that the HTTP action is a separate dimension from the resource it acts on.\n\nThe live app can do this too: the request inspector has a switch that re-sends the forecast as POST."
+      },
+      "response": []
+    },
+    {
+      "name": "E1 · One resource, several representations — jsonv2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{osm}}/search?q={{city}}&format=jsonv2",
+          "host": ["{{osm}}"],
+          "path": ["search"],
+          "query": [
+            { "key": "q", "value": "{{city}}" },
+            { "key": "format", "value": "jsonv2", "description": "Switch this to xml or geojson — same resource, different representation" }
+          ]
+        },
+        "description": "SHOWS: the representation format, and the API's flexibility across representations. Run E1, E2 and E3 back to back.\n\nSpend a full minute on this group — it is the clearest answer in the whole demo to 'the representation format (json/xml) and the flexibility of the API in different representations'.\n\nWatch the Content-Type RESPONSE header change as `format` changes. Same resource, same information, three media types.\n\nNOTE: Nominatim's usage policy allows anonymous clients ONE REQUEST PER SECOND. Do not hammer it. The app queues these calls in api.js for the same reason."
+      },
+      "response": []
+    },
+    {
+      "name": "E2 · One resource, several representations — xml",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{osm}}/search?q={{city}}&format=xml",
+          "host": ["{{osm}}"],
+          "path": ["search"],
+          "query": [
+            { "key": "q", "value": "{{city}}" },
+            { "key": "format", "value": "xml" }
+          ]
+        },
+        "description": "The same resource as E1, asked for as XML. Point at the Content-Type response header: application/xml instead of application/json.\n\nThe body carries the same place, the same coordinates — only the serialisation changed."
+      },
+      "response": []
+    },
+    {
+      "name": "E3 · One resource, several representations — geojson",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{osm}}/search?q={{city}}&format=geojson",
+          "host": ["{{osm}}"],
+          "path": ["search"],
+          "query": [
+            { "key": "q", "value": "{{city}}" },
+            { "key": "format", "value": "geojson" }
+          ]
+        },
+        "description": "The same resource again as GeoJSON — a third representation, with the coordinates nested under a `geometry` object instead of flat `lat`/`lon` fields.\n\nThis is why the app's api.js has a `parsePlaces(entry, format)` function: one resource, three shapes, one parser that knows all three."
+      },
+      "response": []
+    },
+    {
+      "name": "F1 · Negotiation by edition, not by file type — text and translation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{quran}}/v1/ayah/2:183/editions/quran-uthmani,en.sahih",
+          "host": ["{{quran}}"],
+          "path": ["v1", "ayah", "2:183", "editions", "quran-uthmani,en.sahih"]
+        },
+        "description": "SHOWS: content negotiation along a different axis from (E).\n\nThe editions are a comma-separated list INSIDE THE PATH, so one request returns the Arabic text and an English translation together, as an array of two editions.\n\nAyah 2:183 is the verse that prescribes fasting — the obvious one to show in a Ramadan demo."
+      },
+      "response": []
+    },
+    {
+      "name": "F2 · Negotiation by edition — the same ayah as audio",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{quran}}/v1/ayah/2:183/ar.alafasy",
+          "host": ["{{quran}}"],
+          "path": ["v1", "ayah", "2:183", "ar.alafasy"]
+        },
+        "description": "The SAME resource — ayah 2:183 — asked for in a reciter's edition, and the response carries an `audio` URL instead of only text.\n\nSo: (E) negotiated by media type via a query parameter; (F) negotiates by edition via the path, and the edition decides whether you get words or sound. Two different axes of the same REST idea."
+      },
+      "response": []
+    },
+    {
+      "name": "G · The bug worth showing — the city endpoint is 44 minutes wrong",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{aladhan}}/v1/timingsByCity?city={{city}}&country=Palestine&method={{method}}",
+          "host": ["{{aladhan}}"],
+          "path": ["v1", "timingsByCity"],
+          "query": [
+            { "key": "city", "value": "{{city}}" },
+            { "key": "country", "value": "Palestine" },
+            { "key": "method", "value": "{{method}}" }
+          ]
+        },
+        "description": "OPTIONAL, but this is the answer to the hardest question you are likely to get.\n\nLook at meta.timezone in the response: AlAdhan resolves Ramallah to America/Chicago, and the times come back about 44 minutes wrong.\n\nWe caught it by cross-checking sunset against Open-Meteo for the same day:\n\n  Open-Meteo sunset                              16:34\n  timingsByCity (no timezone)                    17:18   <- wrong\n  timings/{date} + timezonestring=Asia/Hebron    16:35   <- right\n\nCompare this response with request (A) side by side. That is why the client always calls by coordinates with an explicit timezone, and why nothing in the app reads the browser's own clock."
+      },
+      "response": []
+    }
+  ]
+}

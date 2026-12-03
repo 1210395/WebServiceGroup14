@@ -113,6 +113,17 @@ body. Two switches in there:
 
 That panel is what we demo Part 1 from.
 
+## Postman collection
+
+`postman/Hilal-COM4381.postman_collection.json` is the same walkthrough as an importable
+collection: eleven requests in presentation order, each one chosen to show a *different*
+REST principle rather than repeat a call. Every request's description names the principle
+it demonstrates. Collection variables hold Ramallah's coordinates and timezone, so changing
+`lat`, `lon` and `tz` re-points the whole set at another city.
+
+The last request, `G`, is the `timingsByCity` bug above — kept in so the wrong answer can be
+put next to the right one.
+
 ## Files
 
 ```
@@ -130,6 +141,7 @@ js/compass.js    live qibla heading
 js/app.js        wiring
 sw.js            offline cache and the reminder timers
 bump.mjs         rolls every ?v= marker (see the caching note below)
+postman/         the REST walkthrough as an importable collection
 test/core.test.mjs
 ```
 
