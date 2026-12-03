@@ -55,7 +55,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=31"),
+    url("assets/lattice.svg?v=32"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -124,8 +124,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=31") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=31") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=32") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=32") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -1345,7 +1345,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=31"),
+    url("assets/lattice.svg?v=32"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1471,7 +1471,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=31");
+  background-image: url("assets/lattice.svg?v=32");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }
@@ -1551,4 +1551,52 @@ main { position: relative; z-index: 2; }
   .chip { min-height: 44px; padding-inline: 1rem; }
   .switcher button { min-height: 44px; padding-inline: 1rem; }
   .foot__sources a { display: inline-block; padding-block: 0.5rem; }
+}
+
+/* ------------------------------------------------------------------ paper */
+
+/* A prayer timetable is a thing people print and pin to a fridge. On paper the
+   screen palette is actively harmful: browsers drop backgrounds by default, so
+   the cream text would land on a white sheet and be invisible. Re-ground the
+   tokens for paper, then drop everything that is navigation rather than
+   information. Lives at the very end of the file, after the phone block, so
+   nothing later can win on source order. */
+@media print {
+  :root {
+    --ink: #ffffff;
+    --ink-2: #ffffff;
+    --cream: #11201b;
+    --cream-70: #39493f;
+    --cream-45: #54625a;
+    --brass: #6d5415;
+    --line: rgba(17, 32, 27, 0.22);
+    --line-2: rgba(17, 32, 27, 0.12);
+  }
+
+  html, body { background: #fff !important; color: #11201b !important; }
+
+  /* Navigation, controls and decoration: none of it survives a printer. */
+  .topbar, .skip, .search, .cities, .cta, .inspector, .grain, .scrollbar,
+  .hero__bg, .hero__dial, .dial, .band--photo, .photo, .foot__credits,
+  .ayah__tools, .switcher, .btn, .ghost, .pill, .linkish,
+  #timesTools, #geoBtn, #results, #searchMsg {
+    display: none !important;
+  }
+
+  img { display: none !important; }
+
+  .hero, .band, .bento, .card, .foot, .stats, .inspector {
+    background: #fff !important;
+    box-shadow: none !important;
+    border-color: var(--line) !important;
+  }
+
+  /* Keep a day, a card or a row from being split across two sheets. */
+  .card, .faq, .week__day { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+
+  a { color: inherit; text-decoration: underline; }
+
+  @page { margin: 14mm; }
 }
