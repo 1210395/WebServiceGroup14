@@ -1,14 +1,14 @@
-import * as api from './api.js?v=19';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=19';
+import * as api from './api.js?v=20';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=20';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=19';
-import { buildIcs } from './ics.js?v=19';
-import { dialSvg } from './dial.js?v=19';
-import * as notify from './notify.js?v=19';
-import * as compass from './compass.js?v=19';
+} from './clock.js?v=20';
+import { buildIcs } from './ics.js?v=20';
+import { dialSvg } from './dial.js?v=20';
+import * as notify from './notify.js?v=20';
+import * as compass from './compass.js?v=20';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';

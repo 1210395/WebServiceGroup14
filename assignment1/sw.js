@@ -8,7 +8,7 @@
  * different key and can never be mistaken for today's.
  */
 
-const VERSION = 'v19';
+const VERSION = 'v20';
 const CACHE = 'hilal-shell-' + VERSION;
 const DATA_CACHE = 'hilal-data-' + VERSION;
 
@@ -16,17 +16,17 @@ const SHELL = [
   './',
   'index.html',
   'privacy.html',
-  'styles.css?v=19',
-  'assets/fonts.css?v=19',
-  'js/app.js?v=19',
-  'js/motion.js?v=19',
-  'js/api.js?v=19',
-  'js/clock.js?v=19',
-  'js/i18n.js?v=19',
-  'js/ics.js?v=19',
-  'js/dial.js?v=19',
-  'js/notify.js?v=19',
-  'js/compass.js?v=19',
+  'styles.css?v=20',
+  'assets/fonts.css?v=20',
+  'js/app.js?v=20',
+  'js/motion.js?v=20',
+  'js/api.js?v=20',
+  'js/clock.js?v=20',
+  'js/i18n.js?v=20',
+  'js/ics.js?v=20',
+  'js/dial.js?v=20',
+  'js/notify.js?v=20',
+  'js/compass.js?v=20',
   'assets/favicon.svg',
   'assets/mark.svg',
   'assets/lattice.svg',
