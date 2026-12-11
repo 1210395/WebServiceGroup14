@@ -1,14 +1,14 @@
-import * as api from './api.js?v=36';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=36';
+import * as api from './api.js?v=37';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=37';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=36';
-import { buildIcs } from './ics.js?v=36';
-import { dialSvg } from './dial.js?v=36';
-import * as notify from './notify.js?v=36';
-import * as compass from './compass.js?v=36';
+} from './clock.js?v=37';
+import { buildIcs } from './ics.js?v=37';
+import { dialSvg } from './dial.js?v=37';
+import * as notify from './notify.js?v=37';
+import * as compass from './compass.js?v=37';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
@@ -257,7 +257,9 @@ function renderStats() {
   const events = buildEvents(state.timings.timings);
   const seconds = citySecondsOfDay(state.utcOffset);
   const next = nextEvent(events, seconds);
-  const imsak = events.find((e) => e.key === 'imsak');
+  // The fast runs Fajr to Maghrib, as the FAQ and the dial say. Imsak is only
+  // the precautionary end of suhoor, ten minutes earlier.
+  const fajr = events.find((e) => e.key === 'fajr');
   const maghrib = events.find((e) => e.key === 'maghrib');
 
   const toIftar = maghrib ? Math.round(maghrib.minutes * 60 - seconds) : null;
@@ -266,9 +268,9 @@ function renderStats() {
 
   // How far through today's fast we are, as a share of its length.
   let progress = 0;
-  if (imsak && maghrib) {
-    const span = (maghrib.minutes - imsak.minutes) * 60;
-    progress = Math.max(0, Math.min(1, (seconds - imsak.minutes * 60) / span));
+  if (fajr && maghrib) {
+    const span = (maghrib.minutes - fajr.minutes) * 60;
+    progress = Math.max(0, Math.min(1, (seconds - fajr.minutes * 60) / span));
   }
 
   const ramadanDays = state.ramadanStartISO
@@ -290,8 +292,8 @@ function renderStats() {
     tile(t('statIftar'), esc(iftarText),
       maghrib ? fmtClock(maghrib.hhmm, lang()) : '',
       html`<span class="stat__bar" style="--p:${(progress * 100).toFixed(1)}%"></span>`),
-    tile(t('statFast'), imsak && maghrib ? esc(fastLength(imsak, maghrib)) : '—',
-      imsak && maghrib ? fmtClock(imsak.hhmm, lang()) + ' → ' + fmtClock(maghrib.hhmm, lang()) : ''),
+    tile(t('statFast'), fajr && maghrib ? esc(hoursMinutes(maghrib.minutes - fajr.minutes)) : '—',
+      fajr && maghrib ? fmtClock(fajr.hhmm, lang()) + ' → ' + fmtClock(maghrib.hhmm, lang()) : ''),
     info.inRamadan
       ? tile(t('statRamadan'), esc(t('ramadanDay') + ' ' + info.day), t('ramadanNow'))
       : tile(t('statRamadan'), ramadanDays === null ? '—' : esc(String(ramadanDays)),
@@ -334,13 +336,13 @@ function renderTimeline() {
   if (!state.timings) { box.innerHTML = '<span class="skeleton" style="width:100%"></span>'; return; }
 
   const events = buildEvents(state.timings.timings);
-  const imsak = events.find((e) => e.key === 'imsak');
+  const fajr = events.find((e) => e.key === 'fajr');
   const maghrib = events.find((e) => e.key === 'maghrib');
   const nowMinutes = citySecondsOfDay(state.utcOffset) / 60;
 
-  const fast = imsak && maghrib
-    ? html`<span class="timeline__fast" style="--from:${pct(imsak.minutes).toFixed(2)}%;--to:${pct(maghrib.minutes).toFixed(2)}%">
-        <span class="timeline__fastLabel">${esc(t('fastWindow'))} · ${esc(fastLength(imsak, maghrib))}</span>
+  const fast = fajr && maghrib
+    ? html`<span class="timeline__fast" style="--from:${pct(fajr.minutes).toFixed(2)}%;--to:${pct(maghrib.minutes).toFixed(2)}%">
+        <span class="timeline__fastLabel">${esc(t('fastWindow'))} · ${esc(hoursMinutes(maghrib.minutes - fajr.minutes))}</span>
       </span>`
     : '';
 
@@ -365,13 +367,6 @@ function renderTimeline() {
     <div class="timeline__axis">
       <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
     </div>`;
-}
-
-function fastLength(imsak, maghrib) {
-  const minutes = maghrib.minutes - imsak.minutes;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return lang() === 'ar' ? `${h} س ${m} د` : `${h}h ${m}m`;
 }
 
 function renderTimes() {
@@ -436,11 +431,11 @@ function renderWeek() {
   }
 
   const rows = state.week.map((day, i) => {
-    const imsak = toMinutes(day.timings.Imsak);
+    const fajr = toMinutes(day.timings.Fajr);
     const maghrib = toMinutes(day.timings.Maghrib);
-    const length = maghrib - imsak;
+    const length = maghrib - fajr;
     const previous = i > 0
-      ? toMinutes(state.week[i - 1].timings.Maghrib) - toMinutes(state.week[i - 1].timings.Imsak)
+      ? toMinutes(state.week[i - 1].timings.Maghrib) - toMinutes(state.week[i - 1].timings.Fajr)
       : length;
     const delta = length - previous;
     const [d, m, y] = day.date.gregorian.date.split('-');
@@ -454,11 +449,11 @@ function renderWeek() {
         <p class="week__name">${esc(weekday)}</p>
         <p class="week__date"><bdi class="num">${esc(d + '/' + m)}</bdi></p>
         <dl class="week__times">
-          <div><dt>${esc(t('imsak'))}</dt><dd><bdi class="num">${esc(fmtClock(day.timings.Imsak, lang()))}</bdi></dd></div>
+          <div><dt>${esc(t('fajr'))}</dt><dd><bdi class="num">${esc(fmtClock(day.timings.Fajr, lang()))}</bdi></dd></div>
           <div><dt>${esc(t('maghrib'))}</dt><dd><bdi class="num">${esc(fmtClock(day.timings.Maghrib, lang()))}</bdi></dd></div>
         </dl>
         <p class="week__len">
-          <bdi class="num">${Math.floor(length / 60)}${lang() === 'ar' ? ' س ' : 'h '}${length % 60}${lang() === 'ar' ? ' د' : 'm'}</bdi>
+          <bdi>${esc(hoursMinutes(length))}</bdi>
           <span class="week__trend ${delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}">${esc(trend)}</span>
         </p>
       </li>`;

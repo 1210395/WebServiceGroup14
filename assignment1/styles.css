@@ -55,7 +55,7 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image:
-    url("assets/lattice.svg?v=36"),
+    url("assets/lattice.svg?v=37"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.45'/></svg>");
   background-size: 48px 48px, 140px 140px;
   mix-blend-mode: soft-light;
@@ -124,8 +124,8 @@ a:hover { color: var(--cream); }
   width: 30px; height: 30px;
   flex: 0 0 auto;
   background: var(--brass);
-  -webkit-mask: url("assets/mark.svg?v=36") center / contain no-repeat;
-  mask: url("assets/mark.svg?v=36") center / contain no-repeat;
+  -webkit-mask: url("assets/mark.svg?v=37") center / contain no-repeat;
+  mask: url("assets/mark.svg?v=37") center / contain no-repeat;
 }
 [dir='rtl'] .brand__mark { width: 32px; height: 32px; }
 .brand__text { display: grid; }
@@ -1345,7 +1345,7 @@ main { position: relative; z-index: 2; }
 .grain {
   opacity: 1;
   background-image:
-    url("assets/lattice.svg?v=36"),
+    url("assets/lattice.svg?v=37"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.4'/></svg>");
   background-size: 54px 54px, 140px 140px;
   mix-blend-mode: normal;
@@ -1471,7 +1471,7 @@ main { position: relative; z-index: 2; }
   background: var(--brass);
   color: #15120a;
   /* The same lattice, punched into the brass so the block is not a flat slab. */
-  background-image: url("assets/lattice.svg?v=36");
+  background-image: url("assets/lattice.svg?v=37");
   background-size: 54px 54px;
   background-blend-mode: multiply;
 }

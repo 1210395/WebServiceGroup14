@@ -137,7 +137,7 @@ export const STR = {
     nowMarker: 'now',
 
     bandWeek: 'The next seven days',
-    bandWeekSub: 'How suhoor, iftar and the length of the fast shift across the week.',
+    bandWeekSub: 'How fajr, iftar and the length of the fast shift across the week.',
     weekDay: 'Day',
     fastLength: 'Length',
     weekLonger: 'longer',
@@ -327,7 +327,7 @@ export const STR = {
     nowMarker: 'الآن',
 
     bandWeek: 'الأيام السبعة القادمة',
-    bandWeekSub: 'كيف يتغيّر السحور والإفطار وطول يوم الصيام خلال الأسبوع.',
+    bandWeekSub: 'كيف يتغيّر الفجر والإفطار وطول يوم الصيام خلال الأسبوع.',
     weekDay: 'اليوم',
     fastLength: 'الطول',
     weekLonger: 'أطول',
