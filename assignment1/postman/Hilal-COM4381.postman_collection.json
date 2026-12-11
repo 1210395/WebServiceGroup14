@@ -2,7 +2,7 @@
   "info": {
     "name": "Hilal — COM4381 Project 1 (REST walkthrough)",
     "_postman_id": "9f2c4a31-6d58-4c0e-9c41-1448ramadan01",
-    "description": "The six requests behind Part 1 of COM4381 Project 1, in presentation order.\n\nEach one is here to demonstrate a DIFFERENT REST principle rather than repeat the same call, matching the bullets in the project brief: resource representation, the root resource URL and the paths within it, the HTTP action, the representation format, and query parameters.\n\nNone of these APIs needs a key or any authentication. Collection variables hold Ramallah's coordinates and timezone; change `lat`, `lon` and `tz` to demo another city.\n\nGroup 14 — Jadallah Baragitha (1210395), Mohammad Sheikh (1221541), Anas Shalabi (1203261).\nLive app: https://ramadan.novus.ps",
+    "description": "The eleven requests behind Part 1 of COM4381 Project 1, in presentation order.\n\nEach one is here to demonstrate a DIFFERENT REST principle rather than repeat the same call, matching the bullets in the project brief: resource representation, the root resource URL and the paths within it, the HTTP action, the representation format, and query parameters.\n\nNone of these APIs needs a key or any authentication. Collection variables hold Ramallah's coordinates and timezone; change `lat`, `lon` and `tz` to demo another city.\n\nGroup 14 — Jadallah Baragitha (1210395), Mohammad Sheikh (1221541), Anas Shalabi (1203261).\nLive app: https://ramadan.novus.ps",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,7 +15,21 @@
     { "key": "tz", "value": "Asia/Hebron", "type": "string" },
     { "key": "date", "value": "03-12-2026", "type": "string" },
     { "key": "method", "value": "4", "type": "string" },
-    { "key": "city", "value": "Ramallah", "type": "string" }
+    { "key": "city", "value": "Ramallah", "type": "string" },
+    { "key": "ua", "value": "Hilal-COM4381/1.0 (+https://ramadan.novus.ps)", "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// AlAdhan wants DD-MM-YYYY in the path; keep {{date}} on today so request A never shows a stale day.",
+          "const d = new Date();",
+          "pm.collectionVariables.set('date', [d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join('-'));"
+        ]
+      }
+    }
   ],
   "item": [
     {
@@ -115,7 +129,9 @@
       "name": "E1 · One resource, several representations — jsonv2",
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          { "key": "User-Agent", "value": "{{ua}}", "description": "Nominatim's usage policy requires a client to identify itself; it answers Postman's default PostmanRuntime/… agent with 403 Access denied" }
+        ],
         "url": {
           "raw": "{{osm}}/search?q={{city}}&format=jsonv2",
           "host": ["{{osm}}"],
@@ -133,7 +149,9 @@
       "name": "E2 · One resource, several representations — xml",
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          { "key": "User-Agent", "value": "{{ua}}", "description": "Nominatim's usage policy requires a client to identify itself; it answers Postman's default PostmanRuntime/… agent with 403 Access denied" }
+        ],
         "url": {
           "raw": "{{osm}}/search?q={{city}}&format=xml",
           "host": ["{{osm}}"],
@@ -151,7 +169,9 @@
       "name": "E3 · One resource, several representations — geojson",
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          { "key": "User-Agent", "value": "{{ua}}", "description": "Nominatim's usage policy requires a client to identify itself; it answers Postman's default PostmanRuntime/… agent with 403 Access denied" }
+        ],
         "url": {
           "raw": "{{osm}}/search?q={{city}}&format=geojson",
           "host": ["{{osm}}"],
