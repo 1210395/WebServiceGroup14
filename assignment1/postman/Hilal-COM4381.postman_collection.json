@@ -20,6 +20,15 @@
   ],
   "event": [
     {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));"
+        ]
+      }
+    },
+    {
       "listen": "prerequest",
       "script": {
         "type": "text/javascript",
@@ -34,6 +43,21 @@
   "item": [
     {
       "name": "A · Resource and path — the path identifies, the query refines",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('all seven times are there', () => pm.expect(j.data.timings).to.include.keys('Imsak', 'Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'));",
+              "pm.test('answered in the timezone we asked for', () => pm.expect(j.data.meta.timezone).to.eql(pm.collectionVariables.get('tz')));",
+              "pm.collectionVariables.set('maghrib', j.data.timings.Maghrib);"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -54,6 +78,19 @@
     },
     {
       "name": "B · The same provider modelling a resource with no query string at all",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('a bearing in degrees', () => pm.expect(j.data.direction).to.be.within(0, 360));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -68,6 +105,19 @@
     },
     {
       "name": "C · A different path on the same root — the inverse question",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('1 Ramadan 1448 is 8 February 2027', () => pm.expect(j.data.gregorian.date).to.eql('08-02-2027'));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -82,6 +132,19 @@
     },
     {
       "name": "D1 · The HTTP action is not the resource — GET",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const shape = (b) => JSON.stringify([b.latitude, b.longitude, b.timezone, b.hourly.time]);",
+              "pm.collectionVariables.set('d1_shape', shape(pm.response.json()));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -102,6 +165,21 @@
     },
     {
       "name": "D2 · The HTTP action is not the resource — POST, same answer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const shape = (b) => JSON.stringify([b.latitude, b.longitude, b.timezone, b.hourly.time]);",
+              "const d1 = pm.collectionVariables.get('d1_shape');",
+              "pm.test('run D1 first', () => pm.expect(d1, 'D1 has not been sent yet').to.be.a('string'));",
+              "pm.test('POST returns the same resource as the GET in D1', () => pm.expect(shape(pm.response.json())).to.eql(d1));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -127,6 +205,19 @@
     },
     {
       "name": "E1 · One resource, several representations — jsonv2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('a list of places with coordinates', () => pm.expect(j[0]).to.include.keys('lat', 'lon', 'display_name'));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [
@@ -147,6 +238,18 @@
     },
     {
       "name": "E2 · One resource, several representations — xml",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is text/xml', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/xml'));",
+              "pm.test('the same search, as an XML document', () => pm.expect(pm.response.text()).to.include('<searchresults'));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [
@@ -167,6 +270,19 @@
     },
     {
       "name": "E3 · One resource, several representations — geojson",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('the same search, as GeoJSON', () => pm.expect(j.type).to.eql('FeatureCollection'));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [
@@ -187,6 +303,19 @@
     },
     {
       "name": "F1 · Negotiation by edition, not by file type — text and translation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('one ayah, two editions', () => pm.expect(j.data.map(e => e.edition.identifier)).to.eql(['quran-uthmani', 'en.sahih']));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -201,6 +330,19 @@
     },
     {
       "name": "F2 · Negotiation by edition — the same ayah as audio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "pm.test('the same ayah, with a recitation', () => pm.expect(j.data.audio).to.match(/\\.mp3$/));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -215,6 +357,22 @@
     },
     {
       "name": "G · The bug worth showing — the city endpoint is 44 minutes wrong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Content-Type is application/json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const j = pm.response.json();",
+              "const a = pm.collectionVariables.get('maghrib');",
+              "pm.test('run A first', () => pm.expect(a, 'A has not been sent yet').to.be.a('string'));",
+              "pm.test('THE BUG: the city lookup lands in the wrong timezone', () => pm.expect(j.data.meta.timezone).to.not.eql(pm.collectionVariables.get('tz')));",
+              "pm.test('THE BUG: so its Maghrib disagrees with request A', () => pm.expect(j.data.timings.Maghrib).to.not.eql(a));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
