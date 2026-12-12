@@ -43,7 +43,7 @@ export async function schedule({ events, secondsOfDay, leadMinutes, cityName, la
   const lead = leadMinutes * 60;
   let placed = 0;
 
-  for (const key of ['imsak', 'maghrib']) {
+  for (const key of ['fajr', 'maghrib']) {
     const event = events.find((e) => e.key === key);
     if (!event) continue;
     const untilEvent = event.minutes * 60 - secondsOfDay;
@@ -53,7 +53,7 @@ export async function schedule({ events, secondsOfDay, leadMinutes, cityName, la
 
     const isIftar = key === 'maghrib';
     const title = lang === 'ar'
-      ? (isIftar ? 'اقترب الإفطار' : 'اقترب الإمساك')
+      ? (isIftar ? 'اقترب الإفطار' : 'اقترب بدء الصيام')
       : (isIftar ? 'Iftar is close' : 'Suhoor is nearly over');
     const body = lang === 'ar'
       ? `${label(key)} بعد ${leadMinutes} دقيقة · ${cityName}`

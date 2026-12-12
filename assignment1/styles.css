@@ -226,7 +226,7 @@ main { position: relative; z-index: 2; }
 [dir='rtl'] .hero__name {
   font-family: var(--display-ar);
   letter-spacing: 0;
-  /* The hamza under a word like الإمساك descends past a tighter line box and
+  /* The hamza under a word like الإفطار descends past a tighter line box and
      gets clipped into looking like a stray mark on the next line. */
   line-height: 1.45;
   padding-block-end: 0.06em;
@@ -591,7 +591,7 @@ main { position: relative; z-index: 2; }
 [dir='rtl'] .calgrid__n { font-family: var(--display-ar); }
 .calgrid__greg { font-size: 0.56rem; color: var(--cream-45); line-height: 1.2; }
 .calgrid__t { font-size: 0.66rem; line-height: 1.35; }
-.calgrid__t--imsak { color: var(--cream-70); }
+.calgrid__t--fajr { color: var(--cream-70); }
 .calgrid__t--iftar { color: var(--brass-lift); }
 
 /* The last ten nights are what the month is counted towards, so they carry a
@@ -1117,9 +1117,9 @@ main { position: relative; z-index: 2; }
   .timeline__name { font-size: 0.6rem; }
   .timeline__label .num { font-size: 0.72rem; }
   .timeline__mark .timeline__label { display: none; }
-  .timeline__mark[data-key="imsak"] .timeline__label,
+  .timeline__mark[data-key="fajr"] .timeline__label,
   .timeline__mark[data-key="maghrib"] .timeline__label { display: grid; top: 22px; }
-  .timeline__mark[data-key="imsak"] .timeline__label { transform: translateX(-10%); }
+  .timeline__mark[data-key="fajr"] .timeline__label { transform: translateX(-10%); }
   .timeline__mark[data-key="maghrib"] .timeline__label { transform: translateX(-90%); }
   .timeline__mark .timeline__tick { height: 17px; }
   .timeline__now { bottom: 26px; }

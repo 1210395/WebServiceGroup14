@@ -1,18 +1,18 @@
-import * as api from './api.js?v=37';
-import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=37';
+import * as api from './api.js?v=38';
+import { STR, METHODS, CITIES, DEFAULT_CITY, AYAT, setLang, lang, t, pick } from './i18n.js?v=38';
 import {
   PRAYER_KEYS, buildEvents, nextEvent, currentEvent, citySecondsOfDay,
   fmtClock, fmtClockShort, fmtCountdown, toMinutes, ramadanInfo, daysBetweenISO,
   toApiDate, toISODate, hourIndexAt, weekdayIndex,
-} from './clock.js?v=37';
-import { buildIcs } from './ics.js?v=37';
-import { dialSvg } from './dial.js?v=37';
-import * as notify from './notify.js?v=37';
-import * as compass from './compass.js?v=37';
+} from './clock.js?v=38';
+import { buildIcs } from './ics.js?v=38';
+import { dialSvg } from './dial.js?v=38';
+import * as notify from './notify.js?v=38';
+import * as compass from './compass.js?v=38';
 
 const STORE_KEY = 'hilal.prefs.v1';
 const SNAPSHOT_KEY = 'hilal.lastday.v1';
-const ICS_KEYS = ['imsak', 'fajr', 'maghrib'];
+const ICS_KEYS = ['fajr', 'maghrib'];
 
 const state = {
   city: null,
@@ -257,8 +257,7 @@ function renderStats() {
   const events = buildEvents(state.timings.timings);
   const seconds = citySecondsOfDay(state.utcOffset);
   const next = nextEvent(events, seconds);
-  // The fast runs Fajr to Maghrib, as the FAQ and the dial say. Imsak is only
-  // the precautionary end of suhoor, ten minutes earlier.
+  // The fast runs Fajr to Maghrib, as the FAQ and the dial say.
   const fajr = events.find((e) => e.key === 'fajr');
   const maghrib = events.find((e) => e.key === 'maghrib');
 
@@ -384,7 +383,7 @@ function renderTimes() {
     let flag = 'future';
     if (next && !next.tomorrow && e.key === next.key) flag = 'next';
     else if (current && e.minutes <= current.minutes) flag = 'past';
-    const extra = e.key === 'maghrib' ? t('iftarIs') : e.key === 'imsak' ? t('suhoorEnds') : '';
+    const extra = e.key === 'maghrib' ? t('iftarIs') : e.key === 'fajr' ? t('fastBegins') : '';
     return html`
       <li data-state="${flag}">
         <span class="times__name">${esc(t(e.key))}${extra ? html` <span class="muted">· ${esc(extra)}</span>` : ''}</span>
@@ -564,7 +563,7 @@ function todaySummary() {
   const line = (key, value) => t(key) + ' ' + fmtClock(value, lang());
   return [
     cityLabel(),
-    [line('imsak', times.Imsak), line('fajr', times.Fajr), line('maghrib', times.Maghrib)].join(' · '),
+    [line('fajr', times.Fajr), line('maghrib', times.Maghrib)].join(' · '),
     'ramadan.novus.ps',
   ].join('\n');
 }
@@ -777,13 +776,12 @@ function monthTable(days) {
     <div class="month__scroll">
       <table>
         <thead><tr>
-          <th>${esc(t('calTableDay'))}</th><th>${esc(t('imsak'))}</th><th>${esc(t('fajr'))}</th><th>${esc(t('maghrib'))}</th>
+          <th>${esc(t('calTableDay'))}</th><th>${esc(t('fajr'))}</th><th>${esc(t('maghrib'))}</th>
         </tr></thead>
         <tbody>
           ${days.map((d) => html`
             <tr data-today="${d.date.gregorian.date === todayDate ? '1' : '0'}">
               <td>${esc(dayLabel(d))}</td>
-              <td>${esc(fmtClock(d.timings.Imsak, lang()))}</td>
               <td>${esc(fmtClock(d.timings.Fajr, lang()))}</td>
               <td>${esc(fmtClock(d.timings.Maghrib, lang()))}</td>
             </tr>`).join('')}
@@ -821,7 +819,7 @@ function monthGrid(days) {
       <div class="calgrid__day ${marks.join(' ')}">
         <span class="calgrid__n">${esc(d.date.hijri?.day ?? '')}</span>
         <span class="calgrid__greg">${esc(d.date.gregorian.day)}/${esc(d.date.gregorian.month.number)}</span>
-        <span class="calgrid__t calgrid__t--imsak"><bdi>${esc(fmtClockShort(d.timings.Imsak))}</bdi></span>
+        <span class="calgrid__t calgrid__t--fajr"><bdi>${esc(fmtClockShort(d.timings.Fajr))}</bdi></span>
         <span class="calgrid__t calgrid__t--iftar"><bdi>${esc(fmtClockShort(d.timings.Maghrib))}</bdi></span>
         ${note ? html`<span class="sr">${esc(note)}</span>` : ''}
       </div>`;
@@ -906,7 +904,8 @@ function updateCountdown() {
   el('dialCaption').textContent = state.tz
     ? (lang() === 'ar' ? `القوس من الفجر إلى المغرب · ${state.tz}` : `Fajr to Maghrib · ${state.tz}`)
     : '';
-  el('nextName').textContent = t(next.key) + (next.key === 'maghrib' ? ' · ' + t('iftarIs') : '');
+  el('nextName').textContent = t(next.key) + (next.key === 'maghrib' ? ' · ' + t('iftarIs')
+    : next.key === 'fajr' ? ' · ' + t('fastBegins') : '');
   el('nextLabel').textContent = next.tomorrow ? t('nextUp') + ' · ' + t('tomorrow') : t('nextUp');
 
   // Announce once a minute rather than once a second.

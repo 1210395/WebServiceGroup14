@@ -28,7 +28,7 @@ assert.equal(citySecondsOfDay(-21600, noon), 6 * 3600, 'negative offsets wrap co
 
 // 3. Events come back ordered, and only the ones the provider sent.
 const events = buildEvents(TIMINGS);
-assert.deepEqual(events.map((e) => e.key), ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']);
+assert.deepEqual(events.map((e) => e.key), ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], 'Imsak is sent but not shown');
 assert.deepEqual(buildEvents({ Fajr: '04:53', Maghrib: '16:35' }).map((e) => e.key), ['fajr', 'maghrib']);
 
 // 4. Mid-afternoon, the next event is Maghrib.
@@ -44,7 +44,7 @@ assert.deepEqual(buildEvents({ Fajr: '04:53', Maghrib: '16:35' }).map((e) => e.k
 // 5. After the last event it rolls to tomorrow instead of returning nothing.
 {
   const n = nextEvent(events, 23 * 3600 + 59 * 60);
-  assert.equal(n.key, 'imsak');
+  assert.equal(n.key, 'fajr');
   assert.equal(n.tomorrow, true);
   assert.ok(n.inSeconds > 0 && n.inSeconds < 86400, 'countdown stays inside one day');
 }
@@ -58,7 +58,7 @@ assert.deepEqual(buildEvents({ Fajr: '04:53', Maghrib: '16:35' }).map((e) => e.k
   assert.equal(inRamallah.key, 'maghrib', 'Ramallah is still before Maghrib');
   assert.equal(inRamallah.tomorrow, false);
   // 18:00 in Dubai is past Isha, so its countdown rolls to tomorrow.
-  assert.equal(inDubai.key, 'imsak');
+  assert.equal(inDubai.key, 'fajr');
   assert.equal(inDubai.tomorrow, true);
   assert.ok(inDubai.inSeconds > inRamallah.inSeconds);
 }
@@ -103,13 +103,16 @@ assert.equal(localDateTime('bad', '05:16'), null);
   const days = [
     { date: { gregorian: { date: '01-03-2027' } }, timings: { Imsak: '05:16', Fajr: '05:26', Maghrib: '18:20 (EET)' } },
     { date: { gregorian: { date: '02-03-2027' } }, timings: { Imsak: '05:15', Fajr: '05:25', Maghrib: '18:21' } },
-    { date: { gregorian: {} }, timings: { Imsak: '05:14' } }, // malformed: must be skipped
+    { date: { gregorian: {} }, timings: { Fajr: '05:24' } }, // malformed: must be skipped
   ];
-  const ics = buildIcs({ days, cityName: 'رام الله', keys: ['imsak', 'maghrib'], lang: 'ar', methodName: 'أم القرى' });
+  const ics = buildIcs({ days, cityName: 'رام الله', keys: ['fajr', 'maghrib'], lang: 'ar', methodName: 'أم القرى' });
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'CRLF line endings');
   assert.ok(ics.trimEnd().endsWith('END:VCALENDAR'));
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 4, '2 days x 2 events, malformed day skipped');
   assert.ok(ics.includes('DTSTART:20270301T182000'), 'Maghrib time survives its (EET) decoration');
+  assert.ok(ics.includes('DTSTART:20270301T052600'), 'the fast is written from Fajr');
+  assert.ok(ics.includes('SUMMARY:بدء الصيام (الفجر)'), 'and labelled as the start of the fast');
+  assert.ok(!ics.includes('DTSTART:20270301T051600'), 'nothing is written at Imsak');
   assert.ok(!/DTSTART:[0-9T]+Z/.test(ics), 'times are floating, never UTC');
   assert.throws(() => buildIcs({ days: [], cityName: 'x' }), /no events/);
 }

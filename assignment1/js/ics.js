@@ -51,8 +51,7 @@ export function localDateTime(ddmmyyyy, hhmm) {
 }
 
 const LABELS = {
-  imsak: { en: 'Suhoor ends (Imsak)', ar: 'ينتهي السحور (الإمساك)' },
-  fajr: { en: 'Fajr', ar: 'الفجر' },
+  fajr: { en: 'Fast begins (Fajr)', ar: 'بدء الصيام (الفجر)' },
   sunrise: { en: 'Sunrise', ar: 'الشروق' },
   dhuhr: { en: 'Dhuhr', ar: 'الظهر' },
   asr: { en: 'Asr', ar: 'العصر' },
@@ -68,7 +67,7 @@ const LABELS = {
  * @param {string} o.lang    'en' | 'ar'
  * @param {string} o.methodName
  */
-export function buildIcs({ days, cityName, keys = ['imsak', 'fajr', 'maghrib'], lang = 'en', methodName = '' }) {
+export function buildIcs({ days, cityName, keys = ['fajr', 'maghrib'], lang = 'en', methodName = '' }) {
   const now = stamp();
   const lines = [
     'BEGIN:VCALENDAR',

@@ -7,7 +7,9 @@
  * visitor's clock. Everything is seconds since the city's own midnight.
  */
 
-export const PRAYER_KEYS = ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+// AlAdhan also sends Imsak, a precaution ten minutes before Fajr. The fast
+// starts at Fajr, so the page leaves it out rather than show two starts.
+export const PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 /** AlAdhan sometimes decorates a time, e.g. "05:16 (EET)". Take the clock part. */
 export function toMinutes(value) {
@@ -108,8 +110,8 @@ export function toISODate(d = new Date()) {
 
 /**
  * Clock without the meridiem, for cells too narrow to hold one. Only safe where
- * the half of the day is already certain from context: imsak is always before
- * dawn and maghrib always at dusk, so "5:12" cannot be read two ways there.
+ * the half of the day is already certain from context: fajr is always before
+ * sunrise and maghrib always at dusk, so "5:12" cannot be read two ways there.
  */
 export function fmtClockShort(hhmm) {
   const mins = toMinutes(hhmm);
