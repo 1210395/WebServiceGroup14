@@ -1110,7 +1110,7 @@ main { position: relative; z-index: 2; }
   padding-block-start: 0.5rem;
 }
 
-/* Seven labels cannot fit across a phone, and the full list is in the card
+/* Six labels cannot fit across a phone, and the full list is in the card
    below anyway, so only the two ends of the fast stay labelled here. */
 @media (max-width: 700px) {
   .timeline__track { height: 74px; }
